@@ -81,17 +81,6 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     backgroundColor: Colors.darkPrimaryBlue,
   },
-  profilePictureImage: {
-    width: "100%",
-    height: "100%",
-    borderRadius: 20,
-  },
-  notificationIcon: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: Colors.darkPrimaryBlue,
-  },
   container: {
     flex: 1,
     backgroundColor: Colors.darkBackground, // Usa il colore di sfondo del tuo tema scuro qui

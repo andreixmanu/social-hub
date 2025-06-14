@@ -2,7 +2,7 @@ import { Colors } from "@/constants/Colors";
 import { router } from "expo-router";
 import { Play, User, Users } from "lucide-react-native";
 import { useState } from "react";
-import { Dimensions, Image, ImageSourcePropType, LayoutChangeEvent, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { Alert, Dimensions, Image, ImageSourcePropType, LayoutChangeEvent, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 const { width: screenWidth } = Dimensions.get('window');
@@ -10,11 +10,23 @@ const { width: screenWidth } = Dimensions.get('window');
 const HORIZONTAL_PADDING = 20;
 const CARD_MARGIN_HORIZONTAL = 40;
 
+// Person template interface
+type Person = {
+  name: string;
+};
+
 type CardProps = {
   title: string;
   image: ImageSourcePropType;
   description: string;
   onLayout?: (event: LayoutChangeEvent) => void;
+};
+
+// Person creation helper function
+const createPerson = (name: string): Person => {
+  return {
+    name: name.trim(),
+  };
 };
 
 const Card = ({ title, image, description, onLayout }: CardProps) => {
@@ -47,23 +59,59 @@ const Card = ({ title, image, description, onLayout }: CardProps) => {
 
 export default function Index() {
   const [isModalVisible, setIsModalVisible] = useState(false);
-  const [people, setPeople] = useState<string[]>([]);
-  const [newPerson, setNewPerson] = useState('');
+  const [newPersonName, setNewPersonName] = useState("");
+  const [people, setPeople] = useState<Person[]>([]);
 
   const handleCardLayout = (event: LayoutChangeEvent) => {
-    //const { width, height } = event.nativeEvent.layout;
-    //console.log('Card dimensions:', { width, height });
+    // const { width, height } = event.nativeEvent.layout;
+    // console.log('Card dimensions:', { width, height });
   };
 
   const addPerson = () => {
-    if (newPerson.trim()) {
-      setPeople([...people, newPerson.trim()]);
-      setNewPerson('');
+    if (!newPersonName.trim()) {
+      Alert.alert("Error", "Please enter a name");
+      return;
     }
+
+    // Check for duplicate names
+    const isDuplicate = people.some(person => 
+      person.name.toLowerCase() === newPersonName.trim().toLowerCase()
+    );
+
+    if (isDuplicate) {
+      Alert.alert("Error", "Person with this name already exists");
+      return;
+    }
+
+    const newPerson = createPerson(newPersonName);
+    setPeople(prevPeople => [...prevPeople, newPerson]);
+    setNewPersonName("");
   };
 
-  const removePerson = (index: number) => {
-    setPeople(people.filter((_, i) => i !== index));
+  const removePerson = (personName: string) => {
+    setPeople(prevPeople => prevPeople.filter(person => person.name !== personName));
+  };
+
+  const clearAllPeople = () => {
+    Alert.alert(
+      "Clear All",
+      "Are you sure you want to remove all people from the group?",
+      [
+        { text: "Cancel", style: "cancel" },
+        { text: "Clear", style: "destructive", onPress: () => setPeople([]) }
+      ]
+    );
+  };
+
+  const startGame = () => {
+    if (people.length === 0) {
+      Alert.alert("Error", "Please add at least one person to start the game");
+      return;
+    }
+    
+    // Here you can pass the people array to your game screens
+    console.log("Starting game with people:", people);
+    setIsModalVisible(false);
   };
 
   const cards = [
@@ -103,12 +151,15 @@ export default function Index() {
           />
         ))}
       </ScrollView>
+      
       <Pressable 
         style={styles.create_group_button}
         onPress={() => setIsModalVisible(true)}
       >
         <Users size={20} color={Colors.lightBackground} />
-        <Text style={styles.create_group_button_text}>Create Group</Text>
+        <Text style={styles.create_group_button_text}>
+          Create Group {people.length > 0 && `(${people.length})`}
+        </Text>
       </Pressable>
 
       <Modal
@@ -131,35 +182,65 @@ export default function Index() {
             <View style={styles.inputContainer}>
               <TextInput
                 style={styles.input}
-                value={newPerson}
-                onChangeText={setNewPerson}
+                value={newPersonName}
+                onChangeText={setNewPersonName}
                 placeholder="Enter name"
                 placeholderTextColor={Colors.darkPrimaryBlue}
+                onSubmitEditing={addPerson}
+                returnKeyType="done"
               />
               <Pressable style={styles.addButton} onPress={addPerson}>
                 <Text style={styles.buttonText}>Add</Text>
               </Pressable>
             </View>
 
+            {people.length > 0 && (
+              <View style={styles.peopleHeader}>
+                <Text style={styles.peopleCountText}>
+                  {people.length} {people.length === 1 ? 'person' : 'people'} added
+                </Text>
+                <Pressable onPress={clearAllPeople}>
+                  <Text style={styles.clearAllText}>Clear All</Text>
+                </Pressable>
+              </View>
+            )}
+
             <ScrollView style={styles.peopleList}>
-              {people.map((person, index) => (
-                <View key={index} style={styles.personGeneral}>
+              {people.map((person) => (
+                <View key={person.name} style={styles.personGeneral}>
                   <View style={styles.personItem}>
                     <User size={20} color={Colors.darkPrimaryBlue} />
-                    <Text style={styles.personText}>{person}</Text>
+                    <Text style={styles.personText}>{person.name}</Text>
                   </View>
-                  <Pressable onPress={() => removePerson(index)}>
+                  <Pressable onPress={() => removePerson(person.name)}>
                     <Text style={styles.removeText}>×</Text>
                   </Pressable>
                 </View>
               ))}
+              
+              {people.length === 0 && (
+                <View style={styles.emptyState}>
+                  <User size={40} color={Colors.darkPrimaryBlue} style={styles.emptyIcon} />
+                  <Text style={styles.emptyText}>No people added yet</Text>
+                  <Text style={styles.emptySubtext}>Add someone to get started!</Text>
+                </View>
+              )}
             </ScrollView>
 
             <Pressable 
-              style={styles.startButton} 
-              onPress={() => setIsModalVisible(false)}
+              style={[
+                styles.startButton, 
+                people.length === 0 && styles.startButtonDisabled
+              ]} 
+              onPress={startGame}
+              disabled={people.length === 0}
             >
-              <Text style={styles.buttonText}>Ready</Text>
+              <Text style={[
+                styles.buttonText,
+                people.length === 0 && styles.buttonTextDisabled
+              ]}>
+                {people.length === 0 ? 'Add People First' : 'Ready to Play'}
+              </Text>
             </Pressable>
           </Pressable>
         </Pressable>
@@ -174,12 +255,13 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.lightBackground,
     fontFamily: "Inter_Regular",
     flexDirection: "column",
-    justifyContent: "space-between",
-    alignItems: "center",
-    gap: 20,
+    justifyContent: "flex-start",
+    padding: 0,
   },
   scrollView: {
-    height: "100%",
+    position: "absolute",
+    top: 0,
+    bottom: 50,
   },
   scrollViewContent: {
     paddingHorizontal: HORIZONTAL_PADDING,
@@ -248,7 +330,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     position: 'absolute',
-    bottom: 10,
+    bottom: 30,
     alignSelf: 'center',
   },
   create_group_button_text: {
@@ -288,6 +370,7 @@ const styles = StyleSheet.create({
     padding: 10,
     marginRight: 10,
     color: Colors.darkPrimaryBlue,
+    fontFamily: 'Inter_Regular',
   },
   addButton: {
     backgroundColor: Colors.darkPrimaryBlue,
@@ -297,12 +380,27 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     minWidth: 80,
   },
+  peopleHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 15,
+  },
+  peopleCountText: {
+    fontSize: 16,
+    fontFamily: 'Inter_Medium',
+    color: Colors.darkPrimaryBlue,
+  },
+  clearAllText: {
+    fontSize: 14,
+    fontFamily: 'Inter_Medium',
+    color: 'red',
+  },
   peopleList: {
     maxHeight: 300,
   },
   personItem: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
     gap: 10,
   },
@@ -311,9 +409,14 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     backgroundColor: Colors.lightCardBackground,
-    padding: 10,
-    borderRadius: 5,
+    padding: 15,
+    borderRadius: 10,
     marginBottom: 10,
+    shadowColor: Colors.darkPrimaryBlue,
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.1,
+    shadowRadius: 2,
+    elevation: 2,
   },
   personText: {
     fontSize: 16,
@@ -324,6 +427,28 @@ const styles = StyleSheet.create({
     fontSize: 24,
     color: 'red',
     paddingHorizontal: 10,
+    fontWeight: 'bold',
+  },
+  emptyState: {
+    alignItems: 'center',
+    paddingVertical: 40,
+  },
+  emptyIcon: {
+    opacity: 0.3,
+    marginBottom: 10,
+  },
+  emptyText: {
+    fontSize: 18,
+    fontFamily: 'Inter_Medium',
+    color: Colors.darkPrimaryBlue,
+    opacity: 0.7,
+    marginBottom: 5,
+  },
+  emptySubtext: {
+    fontSize: 14,
+    fontFamily: 'Inter_Regular',
+    color: Colors.darkPrimaryBlue,
+    opacity: 0.5,
   },
   startButton: {
     backgroundColor: Colors.darkPrimaryBlue,
@@ -332,9 +457,15 @@ const styles = StyleSheet.create({
     marginTop: 20,
     alignItems: 'center',
   },
+  startButtonDisabled: {
+    backgroundColor: '#ccc',
+  },
   buttonText: {
     color: 'white',
     fontSize: 16,
     fontFamily: 'Inter_SemiBold',
+  },
+  buttonTextDisabled: {
+    color: '#999',
   },
 });
