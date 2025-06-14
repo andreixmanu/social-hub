@@ -1,6 +1,6 @@
 import { Colors } from "@/constants/Colors";
 import { router } from "expo-router";
-import { Play, User, Users } from "lucide-react-native";
+import { Mars, Play, User, Users, Venus } from "lucide-react-native";
 import { useState } from "react";
 import { Alert, Dimensions, Image, ImageSourcePropType, LayoutChangeEvent, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -13,6 +13,7 @@ const CARD_MARGIN_HORIZONTAL = 40;
 // Person template interface
 type Person = {
   name: string;
+  sex: "male" | "female";
 };
 
 type CardProps = {
@@ -23,9 +24,10 @@ type CardProps = {
 };
 
 // Person creation helper function
-const createPerson = (name: string): Person => {
+const createPerson = (name: string, sex: "male" | "female" = "male"): Person => {
   return {
     name: name.trim(),
+    sex: sex,
   };
 };
 
@@ -60,6 +62,7 @@ const Card = ({ title, image, description, onLayout }: CardProps) => {
 export default function Index() {
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [newPersonName, setNewPersonName] = useState("");
+  const [newPersonSex, setNewPersonSex] = useState<"male" | "female">("male");
   const [people, setPeople] = useState<Person[]>([]);
 
   const handleCardLayout = (event: LayoutChangeEvent) => {
@@ -83,13 +86,22 @@ export default function Index() {
       return;
     }
 
-    const newPerson = createPerson(newPersonName);
+    const newPerson = createPerson(newPersonName, newPersonSex);
     setPeople(prevPeople => [...prevPeople, newPerson]);
     setNewPersonName("");
+    setNewPersonSex("male"); // Reset to default
   };
 
   const removePerson = (personName: string) => {
     setPeople(prevPeople => prevPeople.filter(person => person.name !== personName));
+  };
+
+  const updatePersonSex = (personName: string, newSex: "male" | "female") => {
+    setPeople(prevPeople => 
+      prevPeople.map(person => 
+        person.name === personName ? { ...person, sex: newSex } : person
+      )
+    );
   };
 
   const clearAllPeople = () => {
@@ -180,15 +192,48 @@ export default function Index() {
             <Text style={styles.modalTitle}>Add People to Group</Text>
             
             <View style={styles.inputContainer}>
-              <TextInput
-                style={styles.input}
-                value={newPersonName}
-                onChangeText={setNewPersonName}
-                placeholder="Enter name"
-                placeholderTextColor={Colors.darkPrimaryBlue}
-                onSubmitEditing={addPerson}
-                returnKeyType="done"
-              />
+              <View style={styles.nameInputContainer}>
+                <TextInput
+                  style={styles.input}
+                  value={newPersonName}
+                  onChangeText={setNewPersonName}
+                  placeholder="Enter name"
+                  placeholderTextColor={Colors.darkPrimaryBlue}
+                  onSubmitEditing={addPerson}
+                  returnKeyType="done"
+                />
+              </View>
+              
+              <View style={styles.sexSelectorContainer}>
+                <Pressable 
+                  style={[
+                    styles.sexButton, 
+                    newPersonSex === "male" && styles.sexButtonSelected
+                  ]}
+                  onPress={() => setNewPersonSex("male")}
+                >
+                  <Text style={[
+                    styles.sexButtonText,
+                    newPersonSex === "male" && styles.sexButtonTextSelected
+                  ]}>
+                    Male
+                  </Text>
+                </Pressable>
+                <Pressable 
+                  style={[
+                    styles.sexButton, 
+                    newPersonSex === "female" ? styles.femaleSexButtonSelected : styles.femaleSexButton
+                  ]}
+                  onPress={() => setNewPersonSex("female")}
+                >
+                  <Text style={[
+                    newPersonSex === "female" ? styles.femaleSexButtonTextSelected : styles.femaleSexButtonText
+                  ]}>
+                    Female
+                  </Text>
+                </Pressable>
+              </View>
+              
               <Pressable style={styles.addButton} onPress={addPerson}>
                 <Text style={styles.buttonText}>Add</Text>
               </Pressable>
@@ -207,10 +252,21 @@ export default function Index() {
 
             <ScrollView style={styles.peopleList}>
               {people.map((person) => (
-                <View key={person.name} style={styles.personGeneral}>
+                <View key={person.name} style={[styles.personGeneral, {
+                  backgroundColor: person.sex === "male" ? Colors.darkPrimaryBlue : "#dc8add"
+                }]}>
                   <View style={styles.personItem}>
-                    <User size={20} color={Colors.darkPrimaryBlue} />
-                    <Text style={styles.personText}>{person.name}</Text>
+                    <User size={20} color={Colors.lightBackground} />
+                    <View style={styles.personInfo}>
+                      <View style={styles.personNameRow}>
+                        <Text style={styles.personText}>{person.name}</Text>
+                        {person.sex === "male" ? (
+                          <Mars size={20} color={Colors.lightBackground} />
+                        ) : (
+                          <Venus size={20} color={Colors.lightBackground} />
+                        )}
+                      </View>
+                    </View>
                   </View>
                   <Pressable onPress={() => removePerson(person.name)}>
                     <Text style={styles.removeText}>×</Text>
@@ -359,18 +415,71 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   inputContainer: {
-    flexDirection: 'row',
     marginBottom: 20,
   },
+  nameInputContainer: {
+    marginBottom: 10,
+  },
   input: {
-    flex: 1,
     borderWidth: 1,
     borderColor: Colors.darkPrimaryBlue,
     borderRadius: 5,
     padding: 10,
-    marginRight: 10,
     color: Colors.darkPrimaryBlue,
     fontFamily: 'Inter_Regular',
+  },
+  sexSelectorContainer: {
+    flexDirection: 'row',
+    marginBottom: 10,
+    gap: 5,
+  },
+  sexButton: {
+    flex: 1,
+    backgroundColor: Colors.lightCardBackground,
+    borderWidth: 1,
+    borderColor: Colors.darkPrimaryBlue,
+    borderRadius: 5,
+    padding: 10,
+    alignItems: 'center',
+  },
+  sexButtonSelected: {
+    backgroundColor: Colors.darkPrimaryBlue,
+  },
+  sexButtonText: {
+    color: Colors.darkPrimaryBlue,
+    fontFamily: 'Inter_Medium',
+    fontSize: 14,
+  },
+  sexButtonTextSelected: {
+    color: Colors.lightBackground,
+  },
+  femaleSexButton: {
+    flex: 1,
+    backgroundColor: '#f4c2f5',
+    borderWidth: 1,
+    borderColor: '#dc8add',
+    borderRadius: 5,
+    padding: 10,
+    alignItems: 'center',
+  },
+  femaleSexButtonSelected: {
+    flex: 1,
+    backgroundColor: '#dc8add',
+    borderWidth: 1,
+    borderColor: '#dc8add',
+    borderRadius: 5,
+    padding: 10,
+    alignItems: 'center',
+  },
+  femaleSexButtonText: {
+    color: '#dc8add', 
+    fontFamily: 'Inter_Medium',
+    fontSize: 14,
+  },
+  femaleSexButtonTextSelected: {
+    color: Colors.lightBackground,
+    fontFamily: 'Inter_Medium',
+    fontSize: 14,
   },
   addButton: {
     backgroundColor: Colors.darkPrimaryBlue,
@@ -378,7 +487,6 @@ const styles = StyleSheet.create({
     borderRadius: 5,
     justifyContent: 'center',
     alignItems: 'center',
-    minWidth: 80,
   },
   peopleHeader: {
     flexDirection: 'row',
@@ -403,6 +511,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
+    flex: 1,
+  },
+  personInfo: {
+    flex: 1,
   },
   personGeneral: {
     flexDirection: 'row',
@@ -418,10 +530,41 @@ const styles = StyleSheet.create({
     shadowRadius: 2,
     elevation: 2,
   },
+  personNameRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
   personText: {
     fontSize: 16,
     fontFamily: 'Inter_Regular',
+    color: Colors.lightBackground,
+    flex: 1,
+  },
+  personSexSelector: {
+    flexDirection: 'row',
+    gap: 5,
+  },
+  personSexButton: {
+    backgroundColor: Colors.lightBackground,
+    borderWidth: 1,
+    borderColor: Colors.darkPrimaryBlue,
+    borderRadius: 3,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    minWidth: 25,
+    alignItems: 'center',
+  },
+  personSexButtonSelected: {
+    backgroundColor: Colors.darkPrimaryBlue,
+  },
+  personSexButtonText: {
     color: Colors.darkPrimaryBlue,
+    fontFamily: 'Inter_Medium',
+    fontSize: 12,
+  },
+  personSexButtonTextSelected: {
+    color: Colors.lightBackground,
   },
   removeText: {
     fontSize: 24,
