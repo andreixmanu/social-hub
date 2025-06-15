@@ -10,7 +10,7 @@ const _layout = () => {
     <View style={styles.container}>
       <Tabs
         screenOptions={{
-          tabBarActiveTintColor: Colors.darkPrimaryBlue,
+          tabBarActiveTintColor: Colors.primaryBlue,
           tabBarInactiveTintColor: Colors.darkTabBarItemUnfocused,
           tabBarIconStyle: {
             width: 24,
@@ -18,8 +18,8 @@ const _layout = () => {
           },
           tabBarStyle: {
             backgroundColor: Colors.lightBackground,
-            borderColor: Colors.darkPrimaryBlue,
-            shadowColor: Colors.darkPrimaryBlue,
+            borderColor: Colors.primaryBlue,
+            shadowColor: Colors.primaryBlue,
             shadowOffset: { width: 0, height: 0 },
             shadowOpacity: 10,
             shadowRadius: 2,
@@ -39,7 +39,7 @@ const _layout = () => {
             headerShown: false,
             tabBarIcon: ({ focused }) => (
                 <House
-                color={focused ? Colors.darkPrimaryBlue : Colors.darkTabBarItemUnfocused}
+                color={focused ? Colors.primaryBlue : Colors.darkTabBarItemUnfocused}
                 strokeWidth={1}
               />
             ),
@@ -52,7 +52,7 @@ const _layout = () => {
             headerShown: false,
             tabBarIcon: ({ focused }) => (
               <Bolt
-                color={focused ? Colors.darkPrimaryBlue : Colors.darkTabBarItemUnfocused}
+                color={focused ? Colors.primaryBlue : Colors.darkTabBarItemUnfocused}
                 strokeWidth={1}
               />
             ),
@@ -73,13 +73,13 @@ const styles = StyleSheet.create({
   headerText: {
     fontSize: 20,
     fontWeight: "bold",
-    color: Colors.darkPrimaryBlue,
+    color: Colors.primaryBlue,
   },
   profilePicture: {
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: Colors.darkPrimaryBlue,
+    backgroundColor: Colors.primaryBlue,
   },
   container: {
     flex: 1,

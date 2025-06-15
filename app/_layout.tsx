@@ -1,4 +1,4 @@
-import { Colors } from "@/constants/Colors";
+import { PeopleProvider } from "@/contexts/PeopleContext";
 import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
 
@@ -14,28 +14,17 @@ export default function RootLayout() {
   if (!fontsLoaded && !fontError) { return null; }
 
   return (
-    <Stack>
-      <Stack.Screen
-        name="(tabs)"
-        options={{
-          headerShown: true,
-          headerTitle: "",
-          headerStyle: {
-            backgroundColor: Colors.lightBackground,
-          },
-          headerTintColor: Colors.darkPrimaryBlue,
-          headerTitleStyle: {
-            fontFamily: "Inter_SemiBold",
-          },
-        }}
-      />
-      <Stack.Screen
-        name="(games)"
-        options={{
-          headerShown: false,
-          presentation: 'modal',
-        }}
-      />
-    </Stack>
+    <PeopleProvider>
+      <Stack>
+        <Stack.Screen
+          name="(tabs)"
+          options={{ headerShown: false }}
+        />
+        <Stack.Screen
+          name="(games)"
+          options={{ headerShown: false, presentation: "modal" }}
+        />
+      </Stack>
+    </PeopleProvider>
   );
 }

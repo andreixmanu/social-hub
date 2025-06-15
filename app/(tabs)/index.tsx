@@ -1,4 +1,5 @@
 import { Colors } from "@/constants/Colors";
+import { Person, usePeople } from "@/contexts/PeopleContext";
 import { router } from "expo-router";
 import { Mars, Play, User, Users, Venus } from "lucide-react-native";
 import { useState } from "react";
@@ -10,11 +11,7 @@ const { width: screenWidth } = Dimensions.get('window');
 const HORIZONTAL_PADDING = 20;
 const CARD_MARGIN_HORIZONTAL = 40;
 
-// Person template interface
-type Person = {
-  name: string;
-  sex: "male" | "female";
-};
+// Person type is now imported from PeopleContext
 
 type CardProps = {
   title: string;
@@ -32,7 +29,14 @@ const createPerson = (name: string, sex: "male" | "female" = "male"): Person => 
 };
 
 const Card = ({ title, image, description, onLayout }: CardProps) => {
+  const { people } = usePeople();
+
   const handlePress = () => {
+    if (people.length === 0) {
+      Alert.alert("Error", "Please add at least one person to start the game");
+      return;
+    }
+
     switch (title) {
       case "Truth or Dare":
         router.push("/(games)/truthOrDare");
@@ -42,6 +46,9 @@ const Card = ({ title, image, description, onLayout }: CardProps) => {
         break;
       case "Would You Rather":
         router.push("/(games)/wouldYouRather");
+        break;
+      case "Do you press the button?":
+        router.push("/(games)/doYouPressTheButton");
         break;
     }
   };
@@ -63,14 +70,14 @@ export default function Index() {
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [newPersonName, setNewPersonName] = useState("");
   const [newPersonSex, setNewPersonSex] = useState<"male" | "female">("male");
-  const [people, setPeople] = useState<Person[]>([]);
+  const { people, addPerson, removePerson, clearAllPeople } = usePeople();
 
   const handleCardLayout = (event: LayoutChangeEvent) => {
     // const { width, height } = event.nativeEvent.layout;
     // console.log('Card dimensions:', { width, height });
   };
 
-  const addPerson = () => {
+  const handleAddPerson = () => {
     if (!newPersonName.trim()) {
       Alert.alert("Error", "Please enter a name");
       return;
@@ -87,30 +94,18 @@ export default function Index() {
     }
 
     const newPerson = createPerson(newPersonName, newPersonSex);
-    setPeople(prevPeople => [...prevPeople, newPerson]);
+    addPerson(newPerson);
     setNewPersonName("");
     setNewPersonSex("male"); // Reset to default
   };
 
-  const removePerson = (personName: string) => {
-    setPeople(prevPeople => prevPeople.filter(person => person.name !== personName));
-  };
-
-  const updatePersonSex = (personName: string, newSex: "male" | "female") => {
-    setPeople(prevPeople => 
-      prevPeople.map(person => 
-        person.name === personName ? { ...person, sex: newSex } : person
-      )
-    );
-  };
-
-  const clearAllPeople = () => {
+  const handleClearAllPeople = () => {
     Alert.alert(
       "Clear All",
       "Are you sure you want to remove all people from the group?",
       [
         { text: "Cancel", style: "cancel" },
-        { text: "Clear", style: "destructive", onPress: () => setPeople([]) }
+        { text: "Clear", style: "destructive", onPress: () => clearAllPeople() }
       ]
     );
   };
@@ -121,8 +116,6 @@ export default function Index() {
       return;
     }
     
-    // Here you can pass the people array to your game screens
-    console.log("Starting game with people:", people);
     setIsModalVisible(false);
   };
 
@@ -141,6 +134,11 @@ export default function Index() {
       title: "Would You Rather",
       image: require('@/assets/images/would-you-rather.png'),
       description: "A game of would you rather. If you choose would you rather, you will have to answer a question."
+    },
+    { 
+      title: "Do you press the button?",
+      image: require('@/assets/images/do-you-press-the-button.png'),
+      description: "A game of do you press the button? If you choose do you press the button, you will have to answer a question."
     },
   ];
 
@@ -198,8 +196,8 @@ export default function Index() {
                   value={newPersonName}
                   onChangeText={setNewPersonName}
                   placeholder="Enter name"
-                  placeholderTextColor={Colors.darkPrimaryBlue}
-                  onSubmitEditing={addPerson}
+                  placeholderTextColor={Colors.primaryBlue}
+                  onSubmitEditing={handleAddPerson}
                   returnKeyType="done"
                 />
               </View>
@@ -234,7 +232,7 @@ export default function Index() {
                 </Pressable>
               </View>
               
-              <Pressable style={styles.addButton} onPress={addPerson}>
+              <Pressable style={styles.addButton} onPress={handleAddPerson}>
                 <Text style={styles.buttonText}>Add</Text>
               </Pressable>
             </View>
@@ -244,7 +242,7 @@ export default function Index() {
                 <Text style={styles.peopleCountText}>
                   {people.length} {people.length === 1 ? 'person' : 'people'} added
                 </Text>
-                <Pressable onPress={clearAllPeople}>
+                <Pressable onPress={handleClearAllPeople}>
                   <Text style={styles.clearAllText}>Clear All</Text>
                 </Pressable>
               </View>
@@ -253,7 +251,7 @@ export default function Index() {
             <ScrollView style={styles.peopleList}>
               {people.map((person) => (
                 <View key={person.name} style={[styles.personGeneral, {
-                  backgroundColor: person.sex === "male" ? Colors.darkPrimaryBlue : "#dc8add"
+                  backgroundColor: person.sex === "male" ? Colors.primaryBlue : "#dc8add"
                 }]}>
                   <View style={styles.personItem}>
                     <User size={20} color={Colors.lightBackground} />
@@ -276,7 +274,7 @@ export default function Index() {
               
               {people.length === 0 && (
                 <View style={styles.emptyState}>
-                  <User size={40} color={Colors.darkPrimaryBlue} style={styles.emptyIcon} />
+                  <User size={40} color={Colors.primaryBlue} style={styles.emptyIcon} />
                   <Text style={styles.emptyText}>No people added yet</Text>
                   <Text style={styles.emptySubtext}>Add someone to get started!</Text>
                 </View>
@@ -325,9 +323,11 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   card: {
+    borderWidth: 0.4,
+    borderColor: Colors.primaryBlue,
     backgroundColor: Colors.lightCardBackground,
     padding: 20,
-    shadowColor: Colors.darkPrimaryBlue,
+    shadowColor: Colors.primaryBlue,
     shadowOffset: { width: 5, height: 5 },
     shadowOpacity: 0.5,
     shadowRadius: 5,
@@ -343,7 +343,7 @@ const styles = StyleSheet.create({
   card_title: {
     fontSize: 28,
     fontFamily: "Inter_SemiBold",
-    color: Colors.darkPrimaryBlue,
+    color: Colors.primaryBlue,
     marginBottom: 10,
   },
   card_image: {
@@ -354,13 +354,13 @@ const styles = StyleSheet.create({
   card_description: {
     fontSize: 16,
     fontFamily: "Inter_Regular",
-    color: Colors.darkPrimaryBlue,
+    color: Colors.primaryBlue,
     marginBottom: 10,
   },
   card_button: {
     flexDirection: "row",
     gap: 10,
-    backgroundColor: Colors.darkPrimaryBlue,
+    backgroundColor: Colors.primaryBlue,
     padding: 10,
     borderRadius: 10,
     width: '100%',
@@ -378,7 +378,7 @@ const styles = StyleSheet.create({
   create_group_button: {
     flexDirection: "row",
     gap: 10,
-    backgroundColor: Colors.darkPrimaryBlue,
+    backgroundColor: Colors.primaryBlue,
     padding: 10,
     borderRadius: 10,
     width: '80%',
@@ -410,7 +410,7 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontSize: 24,
     fontFamily: 'Inter_Bold',
-    color: Colors.darkPrimaryBlue,
+    color: Colors.primaryBlue,
     marginBottom: 20,
     textAlign: 'center',
   },
@@ -422,10 +422,10 @@ const styles = StyleSheet.create({
   },
   input: {
     borderWidth: 1,
-    borderColor: Colors.darkPrimaryBlue,
+    borderColor: Colors.primaryBlue,
     borderRadius: 5,
     padding: 10,
-    color: Colors.darkPrimaryBlue,
+    color: Colors.primaryBlue,
     fontFamily: 'Inter_Regular',
   },
   sexSelectorContainer: {
@@ -437,16 +437,16 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.lightCardBackground,
     borderWidth: 1,
-    borderColor: Colors.darkPrimaryBlue,
+    borderColor: Colors.primaryBlue,
     borderRadius: 5,
     padding: 10,
     alignItems: 'center',
   },
   sexButtonSelected: {
-    backgroundColor: Colors.darkPrimaryBlue,
+    backgroundColor: Colors.primaryBlue,
   },
   sexButtonText: {
-    color: Colors.darkPrimaryBlue,
+    color: Colors.primaryBlue,
     fontFamily: 'Inter_Medium',
     fontSize: 14,
   },
@@ -482,7 +482,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   addButton: {
-    backgroundColor: Colors.darkPrimaryBlue,
+    backgroundColor: Colors.primaryBlue,
     padding: 10,
     borderRadius: 5,
     justifyContent: 'center',
@@ -497,7 +497,7 @@ const styles = StyleSheet.create({
   peopleCountText: {
     fontSize: 16,
     fontFamily: 'Inter_Medium',
-    color: Colors.darkPrimaryBlue,
+    color: Colors.primaryBlue,
   },
   clearAllText: {
     fontSize: 14,
@@ -524,7 +524,7 @@ const styles = StyleSheet.create({
     padding: 15,
     borderRadius: 10,
     marginBottom: 10,
-    shadowColor: Colors.darkPrimaryBlue,
+    shadowColor: Colors.primaryBlue,
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.1,
     shadowRadius: 2,
@@ -548,7 +548,7 @@ const styles = StyleSheet.create({
   personSexButton: {
     backgroundColor: Colors.lightBackground,
     borderWidth: 1,
-    borderColor: Colors.darkPrimaryBlue,
+    borderColor: Colors.primaryBlue,
     borderRadius: 3,
     paddingHorizontal: 8,
     paddingVertical: 4,
@@ -556,10 +556,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   personSexButtonSelected: {
-    backgroundColor: Colors.darkPrimaryBlue,
+    backgroundColor: Colors.primaryBlue,
   },
   personSexButtonText: {
-    color: Colors.darkPrimaryBlue,
+    color: Colors.primaryBlue,
     fontFamily: 'Inter_Medium',
     fontSize: 12,
   },
@@ -583,18 +583,18 @@ const styles = StyleSheet.create({
   emptyText: {
     fontSize: 18,
     fontFamily: 'Inter_Medium',
-    color: Colors.darkPrimaryBlue,
+    color: Colors.primaryBlue,
     opacity: 0.7,
     marginBottom: 5,
   },
   emptySubtext: {
     fontSize: 14,
     fontFamily: 'Inter_Regular',
-    color: Colors.darkPrimaryBlue,
+    color: Colors.primaryBlue,
     opacity: 0.5,
   },
   startButton: {
-    backgroundColor: Colors.darkPrimaryBlue,
+    backgroundColor: Colors.primaryBlue,
     padding: 15,
     borderRadius: 10,
     marginTop: 20,

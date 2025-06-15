@@ -50,3 +50,30 @@ export const dareCards: Card[] = [
   },
   // Add more dare cards as needed
 ]; 
+
+export const neverHaveIEverCards: Card[] = [
+  {
+    id: 1,
+    description: "Question 1"
+  },
+  {
+    id: 2,
+    description: "Question 2"
+  },
+  {
+    id: 3,
+    description: "Question 3"
+  },
+  {
+    id: 4,
+    description: "Question 4"
+  },
+  {
+    id: 5,
+    description: "Question 5"
+  },
+  {
+    id: 6,
+    description: "Question 6"
+  }
+]
