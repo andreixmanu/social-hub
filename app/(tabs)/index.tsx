@@ -1,11 +1,12 @@
-import { Colors } from "@/constants/Colors";
 import { Person, usePeople } from "@/contexts/PeopleContext";
+import { useTheme } from "@/contexts/ThemeContext";
+import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import { Mars, Play, User, Users, Venus } from "lucide-react-native";
 import { useState } from "react";
 import { Alert, Dimensions, Image, ImageSourcePropType, LayoutChangeEvent, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-
+// Import necessary components and hook
 const { width: screenWidth } = Dimensions.get('window');
 
 const HORIZONTAL_PADDING = 20;
@@ -30,6 +31,7 @@ const createPerson = (name: string, sex: "male" | "female" = "male"): Person => 
 
 const Card = ({ title, image, description, onLayout }: CardProps) => {
   const { people } = usePeople();
+  const { colors } = useTheme();
 
   const handlePress = () => {
     if (people.length === 0) {
@@ -54,13 +56,13 @@ const Card = ({ title, image, description, onLayout }: CardProps) => {
   };
 
   return (
-    <View style={styles.card} onLayout={onLayout}>
+    <View style={[styles.card, { borderColor: colors.primaryAccent, backgroundColor: colors.cardBackground, shadowColor: colors.primaryAccent }]} onLayout={onLayout}>
       <Image source={image} style={styles.card_image} resizeMode="contain" />
-      <Text style={styles.card_title}>{title}</Text>
-      <Text style={styles.card_description}>{description}</Text>
-      <Pressable style={styles.card_button} onPress={handlePress}>
-        <Play size={20} color={Colors.lightBackground} />
-        <Text style={styles.card_button_text}>Play</Text>
+      <Text style={[styles.card_title, { color: colors.primaryAccent }]}>{title}</Text>
+      <Text style={[styles.card_description, { color: colors.primaryAccent }]}>{description}</Text>
+      <Pressable style={[styles.card_button, { backgroundColor: colors.primaryAccent }]} onPress={handlePress}>
+        <Play size={20} color={colors.background} />
+        <Text style={[styles.card_button_text, { color: colors.background }]}>Play</Text>
       </Pressable>
     </View>
   );
@@ -71,6 +73,7 @@ export default function Index() {
   const [newPersonName, setNewPersonName] = useState("");
   const [newPersonSex, setNewPersonSex] = useState<"male" | "female">("male");
   const { people, addPerson, removePerson, clearAllPeople } = usePeople();
+  const { colors } = useTheme();
 
   const handleCardLayout = (event: LayoutChangeEvent) => {
     // const { width, height } = event.nativeEvent.layout;
@@ -143,7 +146,13 @@ export default function Index() {
   ];
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
+      <LinearGradient
+        colors={[colors.gradientAccentStart, colors.gradientEnd]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={styles.gradient}
+      />
       <ScrollView
         style={styles.scrollView}
         horizontal={true}
@@ -163,11 +172,11 @@ export default function Index() {
       </ScrollView>
       
       <Pressable 
-        style={styles.create_group_button}
+        style={[styles.create_group_button, { backgroundColor: colors.primaryAccent }]}
         onPress={() => setIsModalVisible(true)}
       >
-        <Users size={20} color={Colors.lightBackground} />
-        <Text style={styles.create_group_button_text}>
+        <Users size={20} color={colors.background} />
+        <Text style={[styles.create_group_button_text, { color: colors.background }]}>
           Create Group {people.length > 0 && `(${people.length})`}
         </Text>
       </Pressable>
@@ -184,19 +193,19 @@ export default function Index() {
           onPress={() => setIsModalVisible(false)}
         >
           <Pressable 
-            style={styles.modalContent}
+            style={[styles.modalContent, { backgroundColor: colors.background }]}
             onPress={(e) => e.stopPropagation()}
           >
-            <Text style={styles.modalTitle}>Add People to Group</Text>
+            <Text style={[styles.modalTitle, { color: colors.primaryAccent }]}>Add People to Group</Text>
             
             <View style={styles.inputContainer}>
               <View style={styles.nameInputContainer}>
                 <TextInput
-                  style={styles.input}
+                  style={[styles.input, { borderColor: colors.primaryAccent, color: colors.primaryAccent }]}
                   value={newPersonName}
                   onChangeText={setNewPersonName}
                   placeholder="Enter name"
-                  placeholderTextColor={Colors.primaryBlue}
+                  placeholderTextColor={colors.primaryAccent}
                   onSubmitEditing={handleAddPerson}
                   returnKeyType="done"
                 />
@@ -206,13 +215,15 @@ export default function Index() {
                 <Pressable 
                   style={[
                     styles.sexButton, 
-                    newPersonSex === "male" && styles.sexButtonSelected
+                    { backgroundColor: colors.cardBackground, borderColor: "#007BFF" },
+                    newPersonSex === "male" && { backgroundColor: "#007BFF" }
                   ]}
                   onPress={() => setNewPersonSex("male")}
                 >
                   <Text style={[
                     styles.sexButtonText,
-                    newPersonSex === "male" && styles.sexButtonTextSelected
+                    { color: "#007BFF" },
+                    newPersonSex === "male" && { color: colors.background }
                   ]}>
                     Male
                   </Text>
@@ -232,14 +243,14 @@ export default function Index() {
                 </Pressable>
               </View>
               
-              <Pressable style={styles.addButton} onPress={handleAddPerson}>
+              <Pressable style={[styles.addButton, { backgroundColor: colors.primaryAccent }]} onPress={handleAddPerson}>
                 <Text style={styles.buttonText}>Add</Text>
               </Pressable>
             </View>
 
             {people.length > 0 && (
               <View style={styles.peopleHeader}>
-                <Text style={styles.peopleCountText}>
+                <Text style={[styles.peopleCountText, { color: colors.primaryAccent }]}>
                   {people.length} {people.length === 1 ? 'person' : 'people'} added
                 </Text>
                 <Pressable onPress={handleClearAllPeople}>
@@ -251,17 +262,17 @@ export default function Index() {
             <ScrollView style={styles.peopleList}>
               {people.map((person) => (
                 <View key={person.name} style={[styles.personGeneral, {
-                  backgroundColor: person.sex === "male" ? Colors.primaryBlue : "#dc8add"
+                  backgroundColor: person.sex === "male" ? colors.primaryAccent : "#dc8add"
                 }]}>
                   <View style={styles.personItem}>
-                    <User size={20} color={Colors.lightBackground} />
+                    <User size={20} color={colors.background} />
                     <View style={styles.personInfo}>
                       <View style={styles.personNameRow}>
-                        <Text style={styles.personText}>{person.name}</Text>
+                        <Text style={[styles.personText, { color: colors.background }]}>{person.name}</Text>
                         {person.sex === "male" ? (
-                          <Mars size={20} color={Colors.lightBackground} />
+                          <Mars size={20} color={colors.background} />
                         ) : (
-                          <Venus size={20} color={Colors.lightBackground} />
+                          <Venus size={20} color={colors.background} />
                         )}
                       </View>
                     </View>
@@ -274,9 +285,9 @@ export default function Index() {
               
               {people.length === 0 && (
                 <View style={styles.emptyState}>
-                  <User size={40} color={Colors.primaryBlue} style={styles.emptyIcon} />
-                  <Text style={styles.emptyText}>No people added yet</Text>
-                  <Text style={styles.emptySubtext}>Add someone to get started!</Text>
+                  <User size={40} color={colors.primaryAccent} style={styles.emptyIcon} />
+                  <Text style={[styles.emptyText, { color: colors.primaryAccent }]}>No people added yet</Text>
+                  <Text style={[styles.emptySubtext, { color: colors.primaryAccent }]}>Add someone to get started!</Text>
                 </View>
               )}
             </ScrollView>
@@ -284,6 +295,7 @@ export default function Index() {
             <Pressable 
               style={[
                 styles.startButton, 
+                { backgroundColor: colors.primaryAccent },
                 people.length === 0 && styles.startButtonDisabled
               ]} 
               onPress={startGame}
@@ -306,11 +318,17 @@ export default function Index() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.lightBackground,
     fontFamily: "Inter_Regular",
     flexDirection: "column",
     justifyContent: "flex-start",
     padding: 0,
+  },
+  gradient: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
   },
   scrollView: {
     position: "absolute",
@@ -324,27 +342,21 @@ const styles = StyleSheet.create({
   },
   card: {
     borderWidth: 0.4,
-    borderColor: Colors.primaryBlue,
-    backgroundColor: Colors.lightCardBackground,
     padding: 20,
-    shadowColor: Colors.primaryBlue,
     shadowOffset: { width: 5, height: 5 },
     shadowOpacity: 0.5,
     shadowRadius: 5,
     elevation: 8,
     borderRadius: 15,
     width: screenWidth - (HORIZONTAL_PADDING * 2),
-    height: '75%',
+    height: '70%',
     marginRight: CARD_MARGIN_HORIZONTAL,
     justifyContent: "flex-start",
     alignItems: "center",
     marginBottom: 10,
   },
   card_title: {
-    fontSize: 28,
-    fontFamily: "Inter_SemiBold",
-    color: Colors.primaryBlue,
-    marginBottom: 10,
+    display: 'none',
   },
   card_image: {
     width: '100%',
@@ -354,13 +366,12 @@ const styles = StyleSheet.create({
   card_description: {
     fontSize: 16,
     fontFamily: "Inter_Regular",
-    color: Colors.primaryBlue,
     marginBottom: 10,
+    textAlign: 'center',
   },
   card_button: {
     flexDirection: "row",
     gap: 10,
-    backgroundColor: Colors.primaryBlue,
     padding: 10,
     borderRadius: 10,
     width: '100%',
@@ -371,14 +382,12 @@ const styles = StyleSheet.create({
     bottom: 10,
   },
   card_button_text: {
-    color: Colors.lightBackground,
     fontSize: 16,
     fontFamily: "Inter_SemiBold",
   },
   create_group_button: {
     flexDirection: "row",
     gap: 10,
-    backgroundColor: Colors.primaryBlue,
     padding: 10,
     borderRadius: 10,
     width: '80%',
@@ -390,7 +399,6 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   create_group_button_text: {
-    color: Colors.lightBackground,
     fontSize: 16,
     fontFamily: "Inter_SemiBold",
   },
@@ -401,7 +409,6 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0, 0, 0, 0.5)',
   },
   modalContent: {
-    backgroundColor: Colors.lightBackground,
     borderRadius: 20,
     padding: 20,
     width: '90%',
@@ -410,7 +417,6 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontSize: 24,
     fontFamily: 'Inter_Bold',
-    color: Colors.primaryBlue,
     marginBottom: 20,
     textAlign: 'center',
   },
@@ -422,10 +428,8 @@ const styles = StyleSheet.create({
   },
   input: {
     borderWidth: 1,
-    borderColor: Colors.primaryBlue,
     borderRadius: 5,
     padding: 10,
-    color: Colors.primaryBlue,
     fontFamily: 'Inter_Regular',
   },
   sexSelectorContainer: {
@@ -435,23 +439,20 @@ const styles = StyleSheet.create({
   },
   sexButton: {
     flex: 1,
-    backgroundColor: Colors.lightCardBackground,
     borderWidth: 1,
-    borderColor: Colors.primaryBlue,
     borderRadius: 5,
     padding: 10,
     alignItems: 'center',
   },
   sexButtonSelected: {
-    backgroundColor: Colors.primaryBlue,
+    backgroundColor: "#007BFF",
   },
   sexButtonText: {
-    color: Colors.primaryBlue,
     fontFamily: 'Inter_Medium',
     fontSize: 14,
   },
   sexButtonTextSelected: {
-    color: Colors.lightBackground,
+    color: "#FFFFFF",
   },
   femaleSexButton: {
     flex: 1,
@@ -477,12 +478,11 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   femaleSexButtonTextSelected: {
-    color: Colors.lightBackground,
+    color: "#FFFFFF",
     fontFamily: 'Inter_Medium',
     fontSize: 14,
   },
   addButton: {
-    backgroundColor: Colors.primaryBlue,
     padding: 10,
     borderRadius: 5,
     justifyContent: 'center',
@@ -497,7 +497,6 @@ const styles = StyleSheet.create({
   peopleCountText: {
     fontSize: 16,
     fontFamily: 'Inter_Medium',
-    color: Colors.primaryBlue,
   },
   clearAllText: {
     fontSize: 14,
@@ -520,11 +519,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    backgroundColor: Colors.lightCardBackground,
     padding: 15,
     borderRadius: 10,
     marginBottom: 10,
-    shadowColor: Colors.primaryBlue,
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.1,
     shadowRadius: 2,
@@ -538,7 +535,6 @@ const styles = StyleSheet.create({
   personText: {
     fontSize: 16,
     fontFamily: 'Inter_Regular',
-    color: Colors.lightBackground,
     flex: 1,
   },
   personSexSelector: {
@@ -546,9 +542,9 @@ const styles = StyleSheet.create({
     gap: 5,
   },
   personSexButton: {
-    backgroundColor: Colors.lightBackground,
+    backgroundColor: "#FFFFFF",
     borderWidth: 1,
-    borderColor: Colors.primaryBlue,
+    borderColor: "#007BFF",
     borderRadius: 3,
     paddingHorizontal: 8,
     paddingVertical: 4,
@@ -556,15 +552,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   personSexButtonSelected: {
-    backgroundColor: Colors.primaryBlue,
+    backgroundColor: "#007BFF",
   },
   personSexButtonText: {
-    color: Colors.primaryBlue,
+    color: "#007BFF",
     fontFamily: 'Inter_Medium',
     fontSize: 12,
   },
   personSexButtonTextSelected: {
-    color: Colors.lightBackground,
+    color: "#FFFFFF",
   },
   removeText: {
     fontSize: 24,
@@ -583,18 +579,15 @@ const styles = StyleSheet.create({
   emptyText: {
     fontSize: 18,
     fontFamily: 'Inter_Medium',
-    color: Colors.primaryBlue,
     opacity: 0.7,
     marginBottom: 5,
   },
   emptySubtext: {
     fontSize: 14,
     fontFamily: 'Inter_Regular',
-    color: Colors.primaryBlue,
     opacity: 0.5,
   },
   startButton: {
-    backgroundColor: Colors.primaryBlue,
     padding: 15,
     borderRadius: 10,
     marginTop: 20,

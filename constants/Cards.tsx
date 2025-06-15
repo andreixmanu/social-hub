@@ -24,7 +24,14 @@ export const truthCards: Card[] = [
     id: 5,
     description: "What's your biggest fear?"
   },
-  // Add more truth cards as needed
+  {
+    id: 6,
+    description: "What's the most funniest thing you've ever done?"
+  },
+  {
+    id: 7,
+    description: "What's the most cringy thing you've ever done?"
+  }
 ];
 
 export const dareCards: Card[] = [

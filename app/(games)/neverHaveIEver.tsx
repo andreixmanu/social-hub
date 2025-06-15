@@ -1,6 +1,6 @@
 import { Card, neverHaveIEverCards } from '@/constants/Cards'
-import { Colors } from '@/constants/Colors'
 import { usePeople } from '@/contexts/PeopleContext'
+import { useTheme } from '@/contexts/ThemeContext'
 import { router } from 'expo-router'
 import { ArrowLeft, CircleArrowRight } from 'lucide-react-native'
 import React, { useEffect, useState } from 'react'
@@ -9,7 +9,8 @@ import { Pressable, SafeAreaView, StyleSheet, Text, View } from 'react-native'
 const NeverHaveIEver = () => {
   const { people, currentPlayer, setCurrentPlayer } = usePeople()
   const [currentQuestion, setCurrentQuestion] = useState<Card | null>(null)
-  
+  const { colors } = useTheme();
+
   const getNextPlayer = () => {
     if (currentPlayer === null) {
       return people[0];
@@ -37,13 +38,13 @@ const NeverHaveIEver = () => {
     }
   }, [people, setCurrentPlayer])
 
-  return (
-    <SafeAreaView style={styles.container}>
+  return (    
+    <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
       <View style={styles.header}>
         <Pressable style={styles.backButton} onPress={() => router.back()}>
-          <ArrowLeft size={24} color={Colors.primaryBlue} />
+          <ArrowLeft size={24} color={colors.primaryAccent} />
         </Pressable>
-        <Text style={styles.title}>Never Have I Ever</Text>
+        <Text style={[styles.title, { color: colors.primaryAccent }]}>Never Have I Ever</Text>
       </View>
 
       <View style={styles.content}>
@@ -51,16 +52,16 @@ const NeverHaveIEver = () => {
             {currentPlayer && currentQuestion && (
               <View style={styles.playerQuestionSection}>
                 <View style={ styles.currentPlayerCard }>
-                  <Text style={styles.currentPlayerName}>{currentPlayer.name}</Text>
+                  <Text style={[styles.currentPlayerName, { color: currentPlayer.sex === "male" ? "#007BFF" : "#E0218A" }]}>{currentPlayer.name}</Text>
                 </View>
-                <Text style={styles.questionText}>{currentQuestion.description}</Text>
+                <Text style={[styles.questionText, { color: colors.text }]}>{currentQuestion.description}</Text>
               </View>
             )}
-            <Pressable style={styles.playButton} onPress={nextQuestion}>
-              <Text style={styles.playButtonText}>
+            <Pressable style={[styles.playButton, { backgroundColor: colors.primaryAccent }]} onPress={nextQuestion}>
+              <Text style={[styles.playButtonText, { color: colors.background }]}>
                 {currentPlayer ? 'Next Player' : 'Start Game'}
               </Text>
-              <CircleArrowRight size={24} color={Colors.lightBackground} />
+                <CircleArrowRight size={24} color={colors.background} />
             </Pressable>
           </View>
       </View>
@@ -71,7 +72,6 @@ const NeverHaveIEver = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.lightBackground,
   },
   header: {
     flexDirection: 'row',
@@ -85,7 +85,6 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 24,
     fontFamily: 'Inter_Bold',
-    color: Colors.primaryBlue,
   },
   content: {
     flex: 1,
@@ -99,13 +98,11 @@ const styles = StyleSheet.create({
   emptyText: {
     fontSize: 18,
     fontFamily: 'Inter_Medium',
-    color: Colors.primaryBlue,
     marginBottom: 10,
   },
   emptySubtext: {
     fontSize: 14,
     fontFamily: 'Inter_Regular',
-    color: Colors.primaryBlue,
     opacity: 0.7,
   },
   gameArea: {
@@ -114,7 +111,6 @@ const styles = StyleSheet.create({
   subtitle: {
     fontSize: 16,
     fontFamily: 'Inter_Medium',
-    color: Colors.primaryBlue,
     marginBottom: 20,
   },
   peopleList: {
@@ -132,7 +128,6 @@ const styles = StyleSheet.create({
     borderRadius: 20,
   },
   personName: {
-    color: Colors.lightBackground,
     fontFamily: 'Inter_Medium',
     fontSize: 14,
   },
@@ -152,7 +147,6 @@ const styles = StyleSheet.create({
     marginBottom: 30,
   },
   currentPlayerName: {
-    color: Colors.primaryBlue,
     fontFamily: 'Inter_SemiBold',
     fontSize: 24,
   },
@@ -164,17 +158,14 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     marginTop: 'auto',
     width: '100%',
-    backgroundColor: Colors.primaryBlue,
   },
   playButtonText: {
-    color: Colors.lightBackground,
     fontSize: 16,
     fontFamily: 'Inter_SemiBold',
   },
   questionText: {
     fontSize: 20,
     fontFamily: 'Inter_SemiBold',
-    color: Colors.primaryBlue,
     textAlign: 'center',
     lineHeight: 28,
   },

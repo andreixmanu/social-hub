@@ -1,4 +1,5 @@
 import { PeopleProvider } from "@/contexts/PeopleContext";
+import { ThemeProvider } from "@/contexts/ThemeContext";
 import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
 
@@ -15,6 +16,7 @@ export default function RootLayout() {
 
   return (
     <PeopleProvider>
+      <ThemeProvider>
       <Stack>
         <Stack.Screen
           name="(tabs)"
@@ -22,9 +24,10 @@ export default function RootLayout() {
         />
         <Stack.Screen
           name="(games)"
-          options={{ headerShown: false, presentation: "modal" }}
-        />
-      </Stack>
+          options={{ headerShown: false }}
+          />
+        </Stack>
+      </ThemeProvider>
     </PeopleProvider>
   );
 }

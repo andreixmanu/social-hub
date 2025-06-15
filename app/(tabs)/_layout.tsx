@@ -1,25 +1,26 @@
 // Questo è il tuo file _layout.js
 
-import { Colors } from "@/constants/Colors";
+import { useTheme } from "@/contexts/ThemeContext";
 import { Tabs } from "expo-router";
 import { Bolt, House } from "lucide-react-native";
 import { StyleSheet, View } from "react-native"; // Importa View e StyleSheet
 
-const _layout = () => {
+const Layout = () => {
+  const { colors } = useTheme();
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
       <Tabs
         screenOptions={{
-          tabBarActiveTintColor: Colors.primaryBlue,
-          tabBarInactiveTintColor: Colors.darkTabBarItemUnfocused,
+          tabBarActiveTintColor: colors.primaryAccent,
+          tabBarInactiveTintColor: colors.tabBarItemUnfocused,
           tabBarIconStyle: {
             width: 24,
             height: 24,
           },
           tabBarStyle: {
-            backgroundColor: Colors.lightBackground,
-            borderColor: Colors.primaryBlue,
-            shadowColor: Colors.primaryBlue,
+            backgroundColor: colors.background,
+            borderColor: colors.primaryAccent,
+            shadowColor: colors.primaryAccent,
             shadowOffset: { width: 0, height: 0 },
             shadowOpacity: 10,
             shadowRadius: 2,
@@ -39,7 +40,7 @@ const _layout = () => {
             headerShown: false,
             tabBarIcon: ({ focused }) => (
                 <House
-                color={focused ? Colors.primaryBlue : Colors.darkTabBarItemUnfocused}
+                color={focused ? colors.primaryAccent : colors.tabBarItemUnfocused}
                 strokeWidth={1}
               />
             ),
@@ -52,7 +53,7 @@ const _layout = () => {
             headerShown: false,
             tabBarIcon: ({ focused }) => (
               <Bolt
-                color={focused ? Colors.primaryBlue : Colors.darkTabBarItemUnfocused}
+                color={focused ? colors.primaryAccent : colors.tabBarItemUnfocused}
                 strokeWidth={1}
               />
             ),
@@ -73,18 +74,15 @@ const styles = StyleSheet.create({
   headerText: {
     fontSize: 20,
     fontWeight: "bold",
-    color: Colors.primaryBlue,
   },
   profilePicture: {
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: Colors.primaryBlue,
   },
   container: {
     flex: 1,
-    backgroundColor: Colors.darkBackground, // Usa il colore di sfondo del tuo tema scuro qui
   },
 });
 
-export default _layout;
+export default Layout;
