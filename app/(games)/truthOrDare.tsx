@@ -13,7 +13,6 @@ const viewabilityConfig = { itemVisiblePercentThreshold: 80 };
 
 const TruthOrDare = () => {
   const { colors } = useTheme();
-  const [selectedType, setSelectedType] = useState<'truth' | 'dare'>('truth');
   const { people } = usePeople()
   const [gameCards, setGameCards] = useState([{ id: 0, playerIndex: 0, type: 'truth' as 'truth' | 'dare', question: null as Card | null }]); // Initialize with first card
   const [contentHeight, setContentHeight] = useState(screenHeight - 100); // Initial estimate
@@ -70,14 +69,6 @@ const TruthOrDare = () => {
 
   const renderGameCard = ({ item }: { item: { id: number, playerIndex: number, type: 'truth' | 'dare', question: Card | null } }) => {
     const player = people[item.playerIndex];
-    
-    if (!player) {
-      return (
-        <View style={[styles.gameArea, { height: contentHeight }]}>
-          <Text>Loading player...</Text>
-        </View>
-      );
-    }
     
     return (
       <View style={[styles.gameArea, { height: contentHeight }]}>
