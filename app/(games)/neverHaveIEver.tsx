@@ -4,7 +4,7 @@ import { useTheme } from '@/contexts/ThemeContext'
 import { LinearGradient } from 'expo-linear-gradient'
 import { router } from 'expo-router'
 import { ArrowLeft } from 'lucide-react-native'
-import React, { useEffect, useState } from 'react'
+import React, { useState } from 'react'
 import { Dimensions, FlatList, Pressable, SafeAreaView, StyleSheet, Text, View } from 'react-native'
 
 const { height: screenHeight } = Dimensions.get('window');
@@ -22,8 +22,7 @@ const generateGameCard = (id: number, playerIndex: number) => {
 };
 
 const NeverHaveIEver = () => {
-  const { people, currentPlayer, setCurrentPlayer } = usePeople()
-  const [currentQuestion, setCurrentQuestion] = useState<Card | null>(null)
+  const { people } = usePeople()
   const { colors } = useTheme();
   const [gameCards, setGameCards] = useState(() => {
     if (people.length > 0) {
@@ -33,15 +32,6 @@ const NeverHaveIEver = () => {
   });
   const [contentHeight, setContentHeight] = useState(screenHeight - 100); // Initial estimate
 
-  const getNextPlayer = () => {
-    if (currentPlayer === null) {
-      return people[0];
-    }
-
-    const currentIndex = people.findIndex(person => person.name === currentPlayer.name);
-    const nextIndex = (currentIndex + 1) % people.length;
-    return people[nextIndex];
-  }
 
   const loadMoreCards = () => {
     if (people.length === 0) return;
@@ -49,16 +39,6 @@ const NeverHaveIEver = () => {
     const newCard = generateGameCard(gameCards.length, nextPlayerIndex);
     setGameCards([...gameCards, newCard]);
   }
-
-  // Auto-start the game when component loads
-  useEffect(() => {
-    if (people.length > 0) {
-      const player = people[0]
-      setCurrentPlayer(player)
-      const question = neverHaveIEverCards[Math.floor(Math.random() * neverHaveIEverCards.length)]
-      setCurrentQuestion(question)
-    }
-  }, [people, setCurrentPlayer])
 
 
   const renderGame = ({ item }: { item: { id: number, playerIndex: number, type: 'neverHaveIEver', question: Card | null } }) => {

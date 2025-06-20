@@ -130,8 +130,24 @@ export const wouldYouRatherCards: Card[] = [
     description: "be a superhero or a villain?",
     adult: false
   },
-  
-  
+]
+
+export const doYouPressTheButtonCards: Card[] = [
+  {
+    id: 1,
+    description: "you live forever, but you can't touch anything",
+    adult: false
+  },
+  {
+    id: 2,
+    description: "your dad is a millionaire, but you can't use his money",
+    adult: false
+  },
+  {
+    id: 3,
+    description: "the world is ending in 10 seconds, but you can save it",
+    adult: false
+  },
   
   
 ]
