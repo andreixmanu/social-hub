@@ -364,6 +364,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
   },
   card_description: {
+    marginTop: 20,
     fontSize: 16,
     fontFamily: "Inter_Regular",
     marginBottom: 10,

@@ -74,32 +74,32 @@ export const dareCards: Card[] = [
 export const neverHaveIEverCards: Card[] = [
   {
     id: 1,
-    description: "Question 1",
+    description: "been in love?",
     adult: false
   },
   {
     id: 2,
-    description: "Question 2",
+    description: "liked someone of the same sex?",
     adult: false
   },
   {
     id: 3,
-    description: "Question 3",
+    description: "been in a relationship for more than 3 months?",
     adult: false
   },
   {
     id: 4,
-    description: "Question 4",
+    description: "been in a relationship for more than 6 months?",
     adult: false
   },
   {
     id: 5,
-    description: "Question 5",
+    description: "been in a relationship for more than 1 year?",
     adult: false
   },
   {
     id: 6,
-    description: "Question 6",
+    description: "been in a relationship for more than 2 years?",
     adult: false
   }
 ]

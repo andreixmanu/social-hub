@@ -74,11 +74,13 @@ const TruthOrDare = () => {
       <View style={[styles.gameArea, { height: contentHeight }]}>
         <View style={styles.playerQuestionSection}>
           <View style={styles.currentPlayerCard}>
-            <Text style={[styles.currentPlayerName, { color: player.sex === "male" ? "#007BFF" : "#E0218A" }]}>
-              {player.name}
-            </Text>
+            <Text style={[
+              styles.currentPlayerName, 
+              { color: player.sex === "male" ? "#007BFF" : "#E0218A" },
+              { backgroundColor: player.sex === "male" ? 'rgba(0, 123, 255, 0.1)' : 'rgba(224, 33, 138, 0.1)' },
+              ]}>
+              {player.name}</Text>
           </View>
-
           {cardDrawn || !item.question ? (
             <View style={styles.buttonsContainer}>
               <Pressable
@@ -236,6 +238,8 @@ const styles = StyleSheet.create({
     borderRadius: 5,
   },
   currentPlayerName: {
+    padding: 10,
+    borderRadius: 10,
     fontSize: 32,
     fontFamily: 'Inter_Bold',
   },

@@ -1,15 +1,37 @@
 import { Card, neverHaveIEverCards } from '@/constants/Cards'
 import { usePeople } from '@/contexts/PeopleContext'
 import { useTheme } from '@/contexts/ThemeContext'
+import { LinearGradient } from 'expo-linear-gradient'
 import { router } from 'expo-router'
-import { ArrowLeft, CircleArrowRight } from 'lucide-react-native'
+import { ArrowLeft } from 'lucide-react-native'
 import React, { useEffect, useState } from 'react'
-import { Pressable, SafeAreaView, StyleSheet, Text, View } from 'react-native'
+import { Dimensions, FlatList, Pressable, SafeAreaView, StyleSheet, Text, View } from 'react-native'
+
+const { height: screenHeight } = Dimensions.get('window');
+
+const viewabilityConfig = { itemVisiblePercentThreshold: 80 };
+
+const drawCard = () => {
+  const randomIndex = Math.floor(Math.random() * neverHaveIEverCards.length);
+  return neverHaveIEverCards[randomIndex];
+};
+
+const generateGameCard = (id: number, playerIndex: number) => {
+  const question = drawCard();
+  return { id, playerIndex, type: 'neverHaveIEver' as const, question };
+};
 
 const NeverHaveIEver = () => {
   const { people, currentPlayer, setCurrentPlayer } = usePeople()
   const [currentQuestion, setCurrentQuestion] = useState<Card | null>(null)
   const { colors } = useTheme();
+  const [gameCards, setGameCards] = useState(() => {
+    if (people.length > 0) {
+      return [generateGameCard(0, 0)];
+    }
+    return [];
+  });
+  const [contentHeight, setContentHeight] = useState(screenHeight - 100); // Initial estimate
 
   const getNextPlayer = () => {
     if (currentPlayer === null) {
@@ -21,11 +43,11 @@ const NeverHaveIEver = () => {
     return people[nextIndex];
   }
 
-  const nextQuestion = () => {
-    const question = neverHaveIEverCards[Math.floor(Math.random() * neverHaveIEverCards.length)]
-    const player = getNextPlayer()
-    setCurrentPlayer(player)
-    setCurrentQuestion(question)
+  const loadMoreCards = () => {
+    if (people.length === 0) return;
+    const nextPlayerIndex = (gameCards[gameCards.length - 1].playerIndex + 1) % people.length;
+    const newCard = generateGameCard(gameCards.length, nextPlayerIndex);
+    setGameCards([...gameCards, newCard]);
   }
 
   // Auto-start the game when component loads
@@ -38,8 +60,44 @@ const NeverHaveIEver = () => {
     }
   }, [people, setCurrentPlayer])
 
-  return (    
+
+  const renderGame = ({ item }: { item: { id: number, playerIndex: number, type: 'neverHaveIEver', question: Card | null } }) => {
+    const player = people[item.playerIndex];
+
+    if (!player) {
+      return <View style={[styles.gameArea, { height: contentHeight }]} />;
+    }
+    
+    return (
+      <View style={[styles.gameArea, { height: contentHeight }]}>
+        <View style={styles.playerQuestionSection}>
+          <View style={styles.currentPlayerCard}>
+            <Text style={[
+              styles.currentPlayerName, 
+              { color: player.sex === "male" ? "#007BFF" : "#E0218A" },
+              { backgroundColor: player.sex === "male" ? 'rgba(0, 123, 255, 0.1)' : 'rgba(224, 33, 138, 0.1)' },
+              ]}>{player.name}, have you ever</Text>
+          </View>
+          <View style={styles.questionContainer}>
+            
+            <Text style={[styles.questionText, { color: colors.primaryAccent }]}>{item.question?.description}</Text>
+          </View>
+          <Text style={[styles.swipeHint, { color: colors.primaryAccent, opacity: 0.3 }]}>Swipe for next player</Text>
+        </View>
+
+      </View>
+    );
+  };
+
+  return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
+      <LinearGradient
+        colors={[colors.gradientAccentStart, colors.gradientEnd]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={styles.gradient}
+      />
+      {/* Header */}
       <View style={styles.header}>
         <Pressable style={styles.backButton} onPress={() => router.back()}>
           <ArrowLeft size={24} color={colors.primaryAccent} />
@@ -47,23 +105,29 @@ const NeverHaveIEver = () => {
         <Text style={[styles.title, { color: colors.primaryAccent }]}>Never Have I Ever</Text>
       </View>
 
-      <View style={styles.content}>
-          <View style={styles.gameArea}>
-            {currentPlayer && currentQuestion && (
-              <View style={styles.playerQuestionSection}>
-                <View style={ styles.currentPlayerCard }>
-                  <Text style={[styles.currentPlayerName, { color: currentPlayer.sex === "male" ? "#007BFF" : "#E0218A" }]}>{currentPlayer.name}</Text>
-                </View>
-                <Text style={[styles.questionText, { color: colors.text }]}>{currentQuestion.description}</Text>
-              </View>
-            )}
-            <Pressable style={[styles.playButton, { backgroundColor: colors.primaryAccent }]} onPress={nextQuestion}>
-              <Text style={[styles.playButtonText, { color: colors.background }]}>
-                {currentPlayer ? 'Next Player' : 'Start Game'}
-              </Text>
-                <CircleArrowRight size={24} color={colors.background} />
-            </Pressable>
-          </View>
+      {/* Content */}
+      <View 
+        style={styles.content}
+        onLayout={(event) => {
+          const { height } = event.nativeEvent.layout;
+          setContentHeight(height);
+        }}
+      >
+        <FlatList 
+          data={gameCards}
+          renderItem={renderGame}
+          keyExtractor={(item) => item.id.toString()}
+          pagingEnabled={true}
+          showsVerticalScrollIndicator={false}
+          onEndReached={loadMoreCards}
+          onEndReachedThreshold={0.5}
+          getItemLayout={(data, index) => ({
+            length: contentHeight,
+            offset: contentHeight * index,
+            index,
+          })}
+          viewabilityConfig={viewabilityConfig}
+        />
       </View>
     </SafeAreaView>
   )
@@ -72,6 +136,13 @@ const NeverHaveIEver = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+  },
+  gradient: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
   },
   header: {
     flexDirection: 'row',
@@ -88,87 +159,42 @@ const styles = StyleSheet.create({
   },
   content: {
     flex: 1,
-    padding: 20,
-  },
-  emptyState: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  emptyText: {
-    fontSize: 18,
-    fontFamily: 'Inter_Medium',
-    marginBottom: 10,
-  },
-  emptySubtext: {
-    fontSize: 14,
-    fontFamily: 'Inter_Regular',
-    opacity: 0.7,
   },
   gameArea: {
     flex: 1,
-  },
-  subtitle: {
-    fontSize: 16,
-    fontFamily: 'Inter_Medium',
-    marginBottom: 20,
-  },
-  peopleList: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 10,
-    marginBottom: 30,
-  },
-  personCard: {
-    flexDirection: 'row',
+    justifyContent: 'center',
     alignItems: 'center',
-    gap: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 20,
-  },
-  personName: {
-    fontFamily: 'Inter_Medium',
-    fontSize: 14,
   },
   playerQuestionSection: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    paddingHorizontal: 20,
   },
   currentPlayerCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    paddingHorizontal: 20,
-    paddingVertical: 15,
-    borderRadius: 15,
-    marginBottom: 30,
+    padding: 20,
+    borderRadius: 10,
   },
   currentPlayerName: {
-    fontFamily: 'Inter_SemiBold',
-    fontSize: 24,
-  },
-  playButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    padding: 15,
+    fontSize: 28,
+    padding: 10,
     borderRadius: 10,
-    marginTop: 'auto',
-    width: '100%',
+    fontFamily: 'Inter_Bold',
+    textAlign: 'center',
   },
-  playButtonText: {
-    fontSize: 16,
-    fontFamily: 'Inter_SemiBold',
+  questionContainer: {
+    padding: 10,
   },
   questionText: {
-    fontSize: 20,
+    fontSize: 32,
     fontFamily: 'Inter_SemiBold',
     textAlign: 'center',
-    lineHeight: 28,
-  },
-})
 
+  },
+  swipeHint: {
+    fontSize: 14,
+    fontFamily: 'Inter_Regular',
+    textAlign: 'center',
+    marginTop: 20,
+  },
+});
 export default NeverHaveIEver

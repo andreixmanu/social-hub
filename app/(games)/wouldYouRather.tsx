@@ -46,7 +46,7 @@ const WouldYouRather = () => {
     setGameCards([...gameCards, newCard]);
   }
 
-  const renderGameCard = ({ item }: { item: { id: number, playerIndex: number, type: 'wouldYouRather', question: Card | null } }) => {
+  const renderGame = ({ item }: { item: { id: number, playerIndex: number, type: 'wouldYouRather', question: Card | null } }) => {
     const player = people[item.playerIndex];
 
     if (!player) {
@@ -100,7 +100,7 @@ const WouldYouRather = () => {
       >
         <FlatList 
           data={gameCards}
-          renderItem={renderGameCard}
+          renderItem={renderGame}
           keyExtractor={(item) => item.id.toString()}
           pagingEnabled={true}
           showsVerticalScrollIndicator={false}
