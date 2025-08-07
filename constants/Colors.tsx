@@ -1,56 +1,207 @@
-// src/constants/Colors.tsx (o dove lo hai)
+// src/constants/Colors.tsx
 
-// Definizioni di base per i colori primari (accenti)
+// Base color palette
+const COLORS = {
+  // Accent colors
+  blue: "#007BFF",
+  blueLight: "#BBDEFB",
+  magenta: "#E0218A",
+  magentaLight: "#F8BBDE",
+  orange: "#FF5733",
+  orangeLight: "#FFB74D",
+  green: "#28A745",
+  greenLight: "#C8E6C9",
+  purple: "#6F42C1",
+  purpleLight: "#E1BEE7",
+  
+  // Neutral colors
+  white: "#FFFFFF",
+  black: "#000000",
+  gray100: "#F8F9FA",
+  gray200: "#E9ECEF",
+  gray300: "#DEE2E6",
+  gray400: "#CED4DA",
+  gray500: "#ADB5BD",
+  gray600: "#6C757D",
+  gray700: "#495057",
+  gray800: "#343A40",
+  gray900: "#212529",
+  
+  // Dark theme colors
+  darkBg: "#1A1A1D",
+  darkCard: "#2C2C2C",
+  darkText: "#F0F0F0",
+};
+
+// Theme definitions
+export const THEMES = {
+  // Standalone themes (no light/dark variants)
+  ocean: {
+    name: "Ocean",
+    hasVariants: false,
+    colors: {
+      background: "#0C4A6E",
+      cardBackground: "#075985",
+      text: "#F0F9FF",
+      tabBarBackground: "#0369A1",
+      tabBarItemUnfocused: "#7DD3FC",
+      primaryAccent: "#38BDF8",
+      gradientAccentStart: "#7DD3FC",
+      gradientEnd: "#0C4A6E",
+    }
+  },
+  sunset: {
+    name: "Sunset",
+    hasVariants: false,
+    colors: {
+      background: "#7C2D12",
+      cardBackground: "#9A3412",
+      text: "#FFF7ED",
+      tabBarBackground: "#C2410C",
+      tabBarItemUnfocused: "#FDBA74",
+      primaryAccent: "#FB923C",
+      gradientAccentStart: "#FDBA74",
+      gradientEnd: "#7C2D12",
+    }
+  },
+  forest: {
+    name: "Forest",
+    hasVariants: false,
+    colors: {
+      background: "#14532D",
+      cardBackground: "#166534",
+      text: "#F0FDF4",
+      tabBarBackground: "#15803D",
+      tabBarItemUnfocused: "#86EFAC",
+      primaryAccent: "#4ADE80",
+      gradientAccentStart: "#86EFAC",
+      gradientEnd: "#14532D",
+    }
+  },
+  
+  // Themes with light/dark variants
+  classic: {
+    name: "Classic",
+    hasVariants: true,
+    variants: {
+      light: {
+        background: COLORS.white,
+        cardBackground: COLORS.white,
+        text: COLORS.gray800,
+        tabBarBackground: COLORS.white,
+        tabBarItemUnfocused: COLORS.gray500,
+        gradientEnd: COLORS.white,
+      },
+      dark: {
+        background: COLORS.darkBg,
+        cardBackground: COLORS.darkCard,
+        text: COLORS.darkText,
+        tabBarBackground: COLORS.black,
+        tabBarItemUnfocused: COLORS.gray500,
+        gradientEnd: COLORS.darkBg,
+      }
+    }
+  },
+  minimal: {
+    name: "Minimal",
+    hasVariants: true,
+    variants: {
+      light: {
+        background: COLORS.gray100,
+        cardBackground: COLORS.white,
+        text: COLORS.gray900,
+        tabBarBackground: COLORS.gray100,
+        tabBarItemUnfocused: COLORS.gray400,
+        gradientEnd: COLORS.gray100,
+      },
+      dark: {
+        background: COLORS.gray900,
+        cardBackground: COLORS.gray800,
+        text: COLORS.gray100,
+        tabBarBackground: COLORS.gray900,
+        tabBarItemUnfocused: COLORS.gray600,
+        gradientEnd: COLORS.gray900,
+      }
+    }
+  }
+} as const;
+
+// Accent colors (work with themes that have variants)
 export const ACCENT_COLORS = {
   blue: {
-    primary: "#007BFF",
-    gradientStart: "#BBDEFB",
+    primary: COLORS.blue,
+    gradientStart: COLORS.blueLight,
   },
   magenta: {
-    primary: "#E0218A",
-    gradientStart: "#F8BBDE",
+    primary: COLORS.magenta,
+    gradientStart: COLORS.magentaLight,
   },
   orange: {
-    primary: "#FF5733",
-    gradientStart: "#FFB74D",
+    primary: COLORS.orange,
+    gradientStart: COLORS.orangeLight,
   },
-};
-
-// Definizioni per i temi Chiaro e Scuro
-export const THEME_COLORS = {
-  light: {
-    background: "#FFFFFF", // Sfondo principale bianco per il tema chiaro
-    cardBackground: "#FFFFFF", // Card bianca
-    text: "#333333", // Testo scuro per leggibilità
-    tabBarBackground: "#FFFFFF",
-    tabBarItemUnfocused: "#808080",
-    gradientEnd: "#FFFFFF", // La parte bianca del gradiente
+  green: {
+    primary: COLORS.green,
+    gradientStart: COLORS.greenLight,
   },
-  dark: {
-    background: "#1A1A1D", // Sfondo scuro
-    cardBackground: "#2C2C2C", // Card leggermente più chiara del background
-    text: "#F0F0F0", // Testo chiaro
-    tabBarBackground: "#000000",
-    tabBarItemUnfocused: "#808080",
-    gradientEnd: "#1A1A1D", // Il colore finale del gradiente per il tema scuro
+  purple: {
+    primary: COLORS.purple,
+    gradientStart: COLORS.purpleLight,
   },
-};
+} as const;
 
-// Tipo per i temi disponibili e i colori di accento
-export type ThemeName = keyof typeof THEME_COLORS; // 'light' | 'dark'
-export type AccentColorName = keyof typeof ACCENT_COLORS; // 'blue' | 'magenta' | 'orange'
+// Types
+export type ThemeName = keyof typeof THEMES;
+export type AccentColorName = keyof typeof ACCENT_COLORS;
+export type ThemeVariant = 'light' | 'dark';
 
-// La funzione principale che ti darà i colori attuali
-export const getColors = (theme: ThemeName, accent: AccentColorName) => {
-  const accentPalette = ACCENT_COLORS[accent];
-  const themePalette = THEME_COLORS[theme];
-
+// Get colors function
+export const getColors = (themeName: ThemeName, variant?: ThemeVariant, accent?: AccentColorName) => {
+  const theme = THEMES[themeName];
+  
+  if (!theme.hasVariants) {
+    // Standalone theme - return colors as-is
+    return theme.colors;
+  }
+  
+  // Theme with variants
+  const variantToUse = variant || 'light';
+  const baseColors = theme.variants[variantToUse];
+  
+  if (accent) {
+    const accentPalette = ACCENT_COLORS[accent];
+    return {
+      ...baseColors,
+      primaryAccent: accentPalette.primary,
+      gradientAccentStart: accentPalette.gradientStart,
+    };
+  }
+  
+  // Default accent for variant themes
   return {
-    ...themePalette, // Tutti i colori del tema (background, text, ecc.)
-    primaryAccent: accentPalette.primary, // Il colore di accento principale
-    gradientAccentStart: accentPalette.gradientStart, // Il colore di inizio per il gradiente di accento
+    ...baseColors,
+    primaryAccent: ACCENT_COLORS.blue.primary,
+    gradientAccentStart: ACCENT_COLORS.blue.gradientStart,
   };
 };
 
-// Definisci un tipo per i colori restituiti da getColors
+// Helper to check if theme has variants
+export const themeHasVariants = (themeName: ThemeName): boolean => {
+  const theme = THEMES[themeName];
+  if (!theme) {
+    throw new Error(`Theme '${themeName}' not found`);
+  }
+  return theme.hasVariants;
+};
+
+// Get theme display name
+export const getThemeDisplayName = (themeName: ThemeName, variant?: ThemeVariant): string => {
+  const theme = THEMES[themeName];
+  if (!theme.hasVariants) {
+    return theme.name;
+  }
+  return `${theme.name} ${variant === 'dark' ? 'Dark' : 'Light'}`;
+};
+
+// Type for the colors returned by getColors
 export type AppColors = ReturnType<typeof getColors>;
