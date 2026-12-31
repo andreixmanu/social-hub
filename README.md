@@ -1,50 +1,38 @@
-# Welcome to your Expo app 👋
+# Social Hub
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A lightweight party game app built with [Expo](https://expo.dev) and React Native. Create a group of players, pick a game, and swipe through prompts turn by turn.
 
-## Get started
+## Screenshots
 
-1. Install dependencies
+| Home | Group Setup | Truth or Dare | Settings |
+| :---: | :---: | :---: | :---: |
+| ![Home](assets/screenshots/home.png) | ![Group Setup](assets/screenshots/group.png) | ![Truth or Dare](assets/screenshots/game.png) | ![Settings](assets/screenshots/settings.png) |
 
-   ```bash
-   npm install
-   ```
+## Games
 
-2. Start the app
+- **Truth or Dare** — Choose between truth questions and dare challenges.
+- **Never Have I Ever** — Swipe through group prompts one player at a time.
+- **Would You Rather** — Pick between two choices each turn.
+- **Do You Press the Button?** — Decide whether the trade-off is worth pressing.
 
-   ```bash
-   npx expo start
-   ```
+## Features
 
-In the output, you'll find options to open the app in a
+- Add, remove, or clear players in a shared group
+- Randomized prompts that avoid repeating back-to-back
+- Themes (`Ocean`, `Sunset`, `Forest`, `Classic`, `Minimal`) with light/dark variants and accent colors saved locally
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Run Locally
 
 ```bash
-npm run reset-project
+bun install
+bun start
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+Or with npm:
 
-## Learn more
+```bash
+npm install
+npx expo start
+```
 
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+You can also target a specific platform with `npm run android`, `npm run ios`, or `npm run web`.
