@@ -1,267 +1,130 @@
-// src/app/(tabs)/settings.tsx
-import { ACCENT_COLORS, AccentColorName, THEMES, ThemeName, ThemeVariant } from '@/constants/Colors';
+import { BottomSheet, Button, FlatSwitch, SegmentedControl, uiStyles } from '@/components/UI';
+import { GAME_COLORS } from '@/constants/Colors';
+import { useGame } from '@/contexts/GameContext';
 import { useTheme } from '@/contexts/ThemeContext';
-import { LinearGradient } from 'expo-linear-gradient';
-import { ScrollView, StyleSheet, Switch, Text, TouchableOpacity, View } from 'react-native';
+import { router } from 'expo-router';
+import { ChevronRight } from 'lucide-react-native';
+import React, { useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
-const SettingsScreen = () => {
-  const { theme, variant, accent, setTheme, setAccent, colors, hasVariants } = useTheme();
+const THEME_OPTIONS = [
+  { value: 'light', label: 'Light' },
+  { value: 'dark', label: 'Dark' },
+] as const;
 
-  const toggleVariant = () => {
-    if (hasVariants && variant) {
-      setTheme(theme, variant === 'light' ? 'dark' : 'light');
-    }
-  };
+export default function SettingsScreen() {
+  const { palette, variant, setVariant } = useTheme();
+  const { settings, customCards, toggleSetting, resetProgress } = useGame();
+  const [resetVisible, setResetVisible] = useState(false);
+
+  const totalCustom = Object.values(customCards).reduce((sum, list) => sum + list.length, 0);
+  const surfaceStyle = [
+    uiStyles.groupedSurface,
+    { backgroundColor: palette.surface, borderColor: palette.hairline },
+  ];
 
   return (
-    <View style={[styles.container, { backgroundColor: colors.background }]}>
-      <LinearGradient
-        colors={[colors.gradientAccentStart, colors.gradientEnd]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={styles.gradient}
-      />
+    <SafeAreaView edges={['top']} style={[styles.container, { backgroundColor: palette.canvas }]}>
+      <ScrollView contentContainerStyle={styles.page} showsVerticalScrollIndicator={false}>
+        <Text style={[styles.screenTitle, { color: palette.text }]}>Settings</Text>
 
-      <ScrollView style={styles.scrollView} contentContainerStyle={styles.scrollContent}>
-        <View style={[styles.settingsContent, { backgroundColor: colors.cardBackground }]}>
-          
-          {/* Theme Selection */}
-          <View style={styles.section}>
-            <Text style={[styles.sectionTitle, { color: colors.text }]}>Theme</Text>
-            <View style={styles.themeGrid}>
-              {Object.keys(THEMES).map((key) => {
-                const themeName = key as ThemeName;
-                const themeConfig = THEMES[themeName];
-                
-                if (!themeConfig.hasVariants) {
-                  // Standalone theme
-                  return (
-                    <TouchableOpacity
-                      key={themeName}
-                      style={[
-                        styles.themeOption,
-                        { backgroundColor: themeConfig.colors.cardBackground },
-                        theme === themeName && styles.selectedTheme
-                      ]}
-                      onPress={() => setTheme(themeName)}
-                    >
-                      <View style={[styles.themePreview, { backgroundColor: themeConfig.colors.background }]}>
-                        <View style={[styles.themeAccent, { backgroundColor: themeConfig.colors.primaryAccent }]} />
-                      </View>
-                      <Text style={[styles.themeName, { color: colors.text }]}>{themeConfig.name}</Text>
-                    </TouchableOpacity>
-                  );
-                } else {
-                  // Theme with variants
-                  return (
-                    <View key={themeName} style={styles.variantThemeContainer}>
-                      <Text style={[styles.variantThemeTitle, { color: colors.text }]}>{themeConfig.name}</Text>
-                      <View style={styles.variantRow}>
-                        {(['light', 'dark'] as ThemeVariant[]).map((variantOption) => (
-                          <TouchableOpacity
-                            key={`${themeName}-${variantOption}`}
-                            style={[
-                              styles.variantOption,
-                              { backgroundColor: themeConfig.variants[variantOption].cardBackground },
-                              theme === themeName && variant === variantOption && styles.selectedTheme
-                            ]}
-                            onPress={() => setTheme(themeName, variantOption)}
-                          >
-                            <View style={[
-                              styles.themePreview, 
-                              { backgroundColor: themeConfig.variants[variantOption].background }
-                            ]}>
-                              <View style={[
-                                styles.themeAccent, 
-                                { backgroundColor: accent ? ACCENT_COLORS[accent].primary : ACCENT_COLORS.blue.primary }
-                              ]} />
-                            </View>
-                            <Text style={[styles.themeName, { color: colors.text }]}>
-                              {variantOption === 'light' ? 'Light' : 'Dark'}
-                            </Text>
-                          </TouchableOpacity>
-                        ))}
-                      </View>
-                    </View>
-                  );
-                }
-              })}
-            </View>
+        <Text style={[uiStyles.sectionHeading, { color: palette.textMuted }]}>Appearance</Text>
+        <View style={surfaceStyle}>
+          <View style={uiStyles.listRow}>
+            <Text style={[uiStyles.rowTitle, { color: palette.text }]}>Theme</Text>
+            <SegmentedControl
+              options={THEME_OPTIONS}
+              value={variant}
+              onChange={setVariant}
+              style={styles.themeSegment}
+            />
           </View>
+        </View>
 
-          {/* Light/Dark Toggle for themes with variants */}
-          {hasVariants && (
-            <View style={styles.section}>
-              <View style={styles.settingRow}>
-                <Text style={[styles.settingLabel, { color: colors.text }]}>Dark Mode</Text>
-                <Switch
-                  onValueChange={toggleVariant}
-                  value={variant === 'dark'}
-                  trackColor={{ false: colors.tabBarItemUnfocused, true: colors.primaryAccent }}
-                  thumbColor={colors.primaryAccent}
-                />
-              </View>
+        <Text style={[uiStyles.sectionHeading, styles.mt24, { color: palette.textMuted }]}>Content</Text>
+        <View style={surfaceStyle}>
+          <Pressable
+            onPress={() => router.push('/customCards')}
+            accessibilityRole="button"
+            style={({ pressed }) => [uiStyles.listRow, pressed && { backgroundColor: palette.surfaceAlt }]}
+          >
+            <Text style={[uiStyles.rowTitle, { color: palette.text }]}>Custom cards</Text>
+            <View style={styles.rowRight}>
+              <Text style={[styles.rowCount, { color: palette.textMuted }]}>{totalCustom}</Text>
+              <ChevronRight size={16} color={palette.textMuted} strokeWidth={2} />
             </View>
-          )}
+          </Pressable>
+        </View>
 
-          {/* Accent Color - only for themes with variants */}
-          {hasVariants && (
-            <View style={styles.section}>
-              <Text style={[styles.sectionTitle, { color: colors.text }]}>Accent Color</Text>
-              <View style={styles.accentColorContainer}>
-                {Object.keys(ACCENT_COLORS).map((key) => {
-                  const accentName = key as AccentColorName;
-                  const accentColor = ACCENT_COLORS[accentName].primary;
-                  return (
-                    <TouchableOpacity
-                      key={accentName}
-                      style={[
-                        styles.accentColorOption,
-                        { backgroundColor: accentColor },
-                        accent === accentName && styles.selectedAccent
-                      ]}
-                      onPress={() => setAccent(accentName)}
-                    />
-                  );
-                })}
-              </View>
-            </View>
-          )}
+        <Text style={[uiStyles.sectionHeading, styles.mt24, { color: palette.textMuted }]}>Gameplay</Text>
+        <View style={surfaceStyle}>
+          <View style={uiStyles.listRow}>
+            <Text style={[uiStyles.rowTitle, styles.flex1, { color: palette.text }]}>
+              Track scores in Truth or Dare
+            </Text>
+            <FlatSwitch
+              value={settings.trackScores}
+              onToggle={() => toggleSetting('trackScores')}
+              accessibilityLabel="Track scores in Truth or Dare"
+            />
+          </View>
+          <View style={[uiStyles.listRow, { borderTopWidth: 1, borderTopColor: palette.hairline }]}>
+            <Text style={[uiStyles.rowTitle, styles.flex1, { color: palette.text }]}>
+              Include custom cards first
+            </Text>
+            <FlatSwitch
+              value={settings.customCardsFirst}
+              onToggle={() => toggleSetting('customCardsFirst')}
+              accessibilityLabel="Include custom cards first"
+            />
+          </View>
+        </View>
+
+        <Text style={[uiStyles.sectionHeading, styles.mt24, { color: palette.textMuted }]}>Data</Text>
+        <View style={surfaceStyle}>
+          <Pressable
+            onPress={() => setResetVisible(true)}
+            accessibilityRole="button"
+            style={({ pressed }) => [uiStyles.listRow, pressed && { backgroundColor: palette.surfaceAlt }]}
+          >
+            <Text style={[uiStyles.rowTitle, { color: GAME_COLORS.coral }]}>Reset game progress</Text>
+          </Pressable>
         </View>
       </ScrollView>
-    </View>
+
+      <BottomSheet visible={resetVisible} onClose={() => setResetVisible(false)}>
+        <Text style={[styles.sheetTitle, { color: palette.text }]}>Reset game progress?</Text>
+        <Text style={[styles.sheetBody, { color: palette.textMuted }]}>
+          This clears all Truth or Dare scores and resets card decks. Your custom cards stay saved.
+        </Text>
+        <View style={styles.actionRow2}>
+          <Button variant="secondary" label="Cancel" onPress={() => setResetVisible(false)} style={styles.flex1} />
+          <Button
+            variant="destructive"
+            label="Reset"
+            onPress={() => {
+              resetProgress();
+              setResetVisible(false);
+            }}
+            style={styles.flex1}
+          />
+        </View>
+      </BottomSheet>
+    </SafeAreaView>
   );
-};
+}
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  gradient: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-  },
-  scrollView: {
-    flex: 1,
-  },
-  scrollContent: {
-    flexGrow: 1,
-    justifyContent: "center",
-    alignItems: "center",
-    paddingVertical: 20,
-  },
-  settingsContent: {
-    width: '90%',
-    padding: 20,
-    borderRadius: 15,
-    elevation: 5, // Android shadow
-    shadowColor: '#000', // iOS shadow
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 5,
-  },
-  section: {
-    marginBottom: 25,
-  },
-  sectionTitle: {
-    fontFamily: 'Inter_Regular',
-    fontSize: 18,
-    fontWeight: '600',
-    marginBottom: 15,
-  },
-  themeGrid: {
-    gap: 15,
-  },
-  themeOption: {
-    padding: 12,
-    borderRadius: 12,
-    borderWidth: 2,
-    borderColor: 'transparent',
-    alignItems: 'center',
-  },
-  selectedTheme: {
-    borderColor: '#007BFF',
-    borderWidth: 3,
-  },
-  themePreview: {
-    width: 50,
-    height: 30,
-    borderRadius: 6,
-    marginBottom: 8,
-    position: 'relative',
-    overflow: 'hidden',
-  },
-  themeAccent: {
-    position: 'absolute',
-    top: 4,
-    right: 4,
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-  },
-  themeName: {
-    fontFamily: 'Inter_Regular',
-    fontSize: 14,
-    fontWeight: '500',
-    textAlign: 'center',
-  },
-  variantThemeContainer: {
-    marginBottom: 15,
-  },
-  variantThemeTitle: {
-    fontFamily: 'Inter_Regular',
-    fontSize: 16,
-    fontWeight: '600',
-    marginBottom: 10,
-    textAlign: 'center',
-  },
-  variantRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-around',
-    gap: 10,
-  },
-  variantOption: {
-    flex: 1,
-    padding: 12,
-    borderRadius: 12,
-    borderWidth: 2,
-    borderColor: 'transparent',
-    alignItems: 'center',
-  },
-  settingRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingVertical: 8,
-  },
-  settingLabel: {
-    fontFamily: 'Inter_Regular',
-    fontSize: 16,
-  },
-  accentColorContainer: {
-    flexDirection: 'row',
-    justifyContent: 'space-around',
-    gap: 10,
-    marginTop: 10,
-  },
-  accentColorOption: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    borderWidth: 3,
-    borderColor: 'transparent',
-  },
-  selectedAccent: {
-    borderColor: '#FFFFFF',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.3,
-    shadowRadius: 4,
-    elevation: 5,
-  },
+  container: { flex: 1 },
+  flex1: { flex: 1 },
+  mt24: { marginTop: 24 },
+  page: { paddingHorizontal: 16, paddingTop: 20, paddingBottom: 32 },
+  screenTitle: { fontFamily: 'Inter_SemiBold', fontSize: 24, lineHeight: 29, letterSpacing: -0.48, marginBottom: 20 },
+  themeSegment: { width: 144 },
+  rowRight: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  rowCount: { fontFamily: 'Inter_Regular', fontSize: 15, fontVariant: ['tabular-nums'] },
+  sheetTitle: { fontFamily: 'Inter_SemiBold', fontSize: 18, marginBottom: 8 },
+  sheetBody: { fontFamily: 'Inter_Regular', fontSize: 14, lineHeight: 21, marginBottom: 24 },
+  actionRow2: { flexDirection: 'row', gap: 12 },
 });
-
-export default SettingsScreen;

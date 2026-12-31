@@ -3,104 +3,117 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import appConfig from '../../app.json';
 import {
-  Card,
-  dareCards,
-  doYouPressTheButtonCards,
-  drawRandomCard,
-  neverHaveIEverCards,
-  truthCards,
-  wouldYouRatherCards,
+  buildDeck,
+  NHIE_SPICY,
+  NHIE_STARTER,
+  normalizeNhieStatement,
+  PTB_SPICY,
+  PTB_STARTER,
+  shuffleArray,
+  TOD_STARTER,
+  validatePlayerName,
+  WYR_SPICY,
+  WYR_STARTER,
 } from '../Cards';
-import {
-  ACCENT_COLORS,
-  AccentColorName,
-  getColors,
-  themeHasVariants,
-  THEMES,
-  ThemeName,
-  ThemeVariant,
-} from '../Colors';
-
-const ALL_DECKS: Record<string, Card[]> = {
-  truthCards,
-  dareCards,
-  neverHaveIEverCards,
-  wouldYouRatherCards,
-  doYouPressTheButtonCards,
-};
+import { getPalette, PALETTE } from '../Colors';
 
 describe('Colors', () => {
-  test('getColors falls back safely on invalid theme, variant, or accent', () => {
-    const colors = getColors(
-      'unknown' as ThemeName,
-      'solarized' as ThemeVariant,
-      'pink' as AccentColorName
-    );
-    expect(colors.primaryAccent).toBe(ACCENT_COLORS.blue.primary);
-    expect(colors.background).toBe('#FFFFFF');
-  });
-
-  test('getColors returns standalone theme colors unchanged', () => {
-    const colors = getColors('ocean', 'dark', 'magenta');
-    expect(colors.background).toBe('#0C4A6E');
-    expect(colors.primaryAccent).toBe('#38BDF8');
-  });
-
-  test('getColors resolves every theme, variant, and accent combination', () => {
-    for (const [name, config] of Object.entries(THEMES)) {
-      const themeName = name as ThemeName;
-      if (!config.hasVariants) {
-        const colors = getColors(themeName);
-        expect(colors.background).toBeTruthy();
-        expect(colors.primaryAccent).toBeTruthy();
-        continue;
-      }
-
-      for (const variant of ['light', 'dark'] as ThemeVariant[]) {
-        for (const accent of Object.keys(ACCENT_COLORS) as AccentColorName[]) {
-          const colors = getColors(themeName, variant, accent);
-          expect(colors.background).toBeTruthy();
-          expect(colors.primaryAccent).toBe(ACCENT_COLORS[accent].primary);
-        }
-      }
-    }
-  });
-
-  test('themeHasVariants matches theme definitions and throws for unknown theme', () => {
-    expect(themeHasVariants('classic')).toBe(true);
-    expect(themeHasVariants('minimal')).toBe(true);
-    expect(themeHasVariants('ocean')).toBe(false);
-    expect(() => themeHasVariants('nonexistent' as ThemeName)).toThrow();
+  test('getPalette returns distinct light and dark palettes', () => {
+    const light = getPalette('light');
+    const dark = getPalette('dark');
+    expect(light).toEqual(PALETTE.light);
+    expect(dark).toEqual(PALETTE.dark);
+    expect(light.canvas).not.toBe(dark.canvas);
+    expect(light.text).not.toBe(dark.text);
   });
 });
 
-describe('Cards', () => {
-  test('every deck is non-empty with unique IDs and valid card fields', () => {
-    for (const [deckName, deck] of Object.entries(ALL_DECKS)) {
-      expect(deck.length, `${deckName} should not be empty`).toBeGreaterThan(0);
-      const ids = new Set<number>();
-      for (const card of deck) {
-        expect(ids.has(card.id), `${deckName} has duplicate id ${card.id}`).toBe(false);
-        ids.add(card.id);
-        expect(card.description.trim().length, `${deckName} card ${card.id} empty`).toBeGreaterThan(0);
-        expect(typeof card.adult).toBe('boolean');
+describe('Cards and game helpers', () => {
+  test('starter decks are non-empty and well-formed', () => {
+    for (const list of [
+      TOD_STARTER.regular.truth,
+      TOD_STARTER.regular.dare,
+      TOD_STARTER.spicy.truth,
+      TOD_STARTER.spicy.dare,
+      NHIE_STARTER,
+      NHIE_SPICY,
+    ]) {
+      expect(list.length).toBeGreaterThan(0);
+      for (const text of list) {
+        expect(text.trim().length).toBeGreaterThan(0);
+      }
+    }
+
+    for (const deck of [WYR_STARTER, WYR_SPICY]) {
+      expect(deck.length).toBeGreaterThan(0);
+      for (const item of deck) {
+        expect(item.a.trim().length).toBeGreaterThan(0);
+        expect(item.b.trim().length).toBeGreaterThan(0);
+        expect(item.baseA + item.baseB).toBe(100);
+      }
+    }
+
+    for (const deck of [PTB_STARTER, PTB_SPICY]) {
+      expect(deck.length).toBeGreaterThan(0);
+      for (const item of deck) {
+        expect(item.perk.trim().length).toBeGreaterThan(0);
+        expect(item.drawback.trim().length).toBeGreaterThan(0);
       }
     }
   });
 
-  test('drawRandomCard avoids repeating excluded card when deck has multiple cards', () => {
-    const deck: Card[] = [
-      { id: 1, description: 'A', adult: false },
-      { id: 2, description: 'B', adult: false },
+  test('buildDeck filters spicy cards and respects customCardsFirst', () => {
+    const custom = [
+      { id: 'c1', text: 'Custom regular', spicy: false },
+      { id: 'c2', text: 'Custom spicy', spicy: true },
     ];
-    for (let i = 0; i < 20; i++) {
-      expect(drawRandomCard(deck, 1).id).toBe(2);
-    }
+    const mildDeck = buildDeck({
+      custom,
+      regular: ['R1', 'R2'],
+      spicy: ['S1'],
+      idPrefix: 't',
+      spicyMode: false,
+      customCardsFirst: true,
+      mapCustom: (c) => ({ id: c.id, text: c.text, isSpicy: c.spicy }),
+      mapStarter: (text, id, isSpicy) => ({ id, text, isSpicy }),
+    });
+    expect(mildDeck.length).toBe(3);
+    expect(mildDeck[0].id).toBe('c1');
+    expect(mildDeck.some((c) => c.isSpicy)).toBe(false);
+
+    const spicyDeck = buildDeck({
+      custom,
+      regular: ['R1', 'R2'],
+      spicy: ['S1'],
+      idPrefix: 't',
+      spicyMode: true,
+      customCardsFirst: true,
+      mapCustom: (c) => ({ id: c.id, text: c.text, isSpicy: c.spicy }),
+      mapStarter: (text, id, isSpicy) => ({ id, text, isSpicy }),
+    });
+    expect(spicyDeck.length).toBe(5);
+    expect(spicyDeck.slice(0, 2).map((c) => c.id)).toEqual(['c1', 'c2']);
   });
 
-  test('drawRandomCard returns the only card when deck has length 1', () => {
-    const deck: Card[] = [{ id: 1, description: 'Only', adult: false }];
-    expect(drawRandomCard(deck, 1).id).toBe(1);
+  test('normalizeNhieStatement auto-prefixes only when missing', () => {
+    expect(normalizeNhieStatement('   ')).toBe('');
+    expect(normalizeNhieStatement('Eaten pizza for breakfast')).toBe(
+      'Never have I ever eaten pizza for breakfast'
+    );
+    expect(normalizeNhieStatement('Never have I ever lied')).toBe('Never have I ever lied');
+  });
+
+  test('validatePlayerName rejects empty and case-insensitive duplicates', () => {
+    expect(validatePlayerName('   ', ['Marco'])).toBe('Enter a player name.');
+    expect(validatePlayerName('marco', ['Marco'])).toBe('That player is already in the list.');
+    expect(validatePlayerName('Elena', ['Marco'])).toBeNull();
+  });
+
+  test('shuffleArray preserves elements without mutating input', () => {
+    const input = [1, 2, 3, 4, 5];
+    const out = shuffleArray(input);
+    expect(input).toEqual([1, 2, 3, 4, 5]);
+    expect([...out].sort()).toEqual([1, 2, 3, 4, 5]);
   });
 });
 

@@ -1,252 +1,168 @@
-import { Card, dareCards, drawRandomCard, truthCards } from '@/constants/Cards';
-import { usePeople } from '@/contexts/PeopleContext';
+import { FlameFilledIcon, MarkDare, MarkTruth } from '@/components/BrandIcons';
+import { AvatarDot, BottomSheet, Button, TopBar, uiStyles } from '@/components/UI';
+import { GAME_COLORS, RADII } from '@/constants/Colors';
+import { useGame } from '@/contexts/GameContext';
 import { useTheme } from '@/contexts/ThemeContext';
-import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import { ArrowLeft } from 'lucide-react-native';
-import React, { useState } from 'react';
-import { Dimensions, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import React, { useMemo, useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-const { height: screenHeight } = Dimensions.get('window');
+export default function TruthOrDareScreen() {
+  const { palette } = useTheme();
+  const {
+    people,
+    settings,
+    todTurnIndex,
+    todMode,
+    todCard,
+    chooseTodMode,
+    nextTodPlayer,
+    finishTodTurn,
+  } = useGame();
+  const [scoresOpen, setScoresOpen] = useState(false);
 
-type TruthOrDareCard = {
-  id: number;
-  playerIndex: number;
-  type: 'truth' | 'dare';
-  question: Card | null;
-};
+  const sortedPlayers = useMemo(() => [...people].sort((a, b) => b.score - a.score), [people]);
+  const currentPlayer = people.length > 0 ? people[todTurnIndex % people.length] : null;
 
-const generateGameCard = (id: number, playerIndex: number): TruthOrDareCard => ({
-  id,
-  playerIndex,
-  type: 'truth',
-  question: null,
-});
-
-const TruthOrDare = () => {
-  const { colors } = useTheme();
-  const { people } = usePeople();
-  const [gameCards, setGameCards] = useState<TruthOrDareCard[]>([generateGameCard(0, 0)]);
-  const [contentHeight, setContentHeight] = useState(screenHeight - 100);
-
-  const handleChoice = (type: 'truth' | 'dare', cardId: number) => {
-    const cards = type === 'truth' ? truthCards : dareCards;
-    setGameCards((currentGameCards) => {
-      const lastDrawnId = [...currentGameCards]
-        .reverse()
-        .find((c) => c.type === type && c.question !== null)?.question?.id;
-      const newQuestion = drawRandomCard(cards, lastDrawnId);
-      return currentGameCards.map((card) =>
-        card.id === cardId ? { ...card, type, question: newQuestion } : card
-      );
-    });
-  };
-
-  const loadMoreCards = () => {
-    if (people.length === 0 || gameCards.length === 0) return;
-    const nextPlayerIndex = (gameCards[gameCards.length - 1].playerIndex + 1) % people.length;
-    setGameCards((prev) => [...prev, generateGameCard(prev.length, nextPlayerIndex)]);
-  };
-
-  const renderGameCard = ({ item }: { item: TruthOrDareCard }) => {
-    const player = people[item.playerIndex];
-    if (!player) {
-      return <View style={[styles.gameArea, { height: contentHeight }]} />;
-    }
-
-    return (
-      <View style={[styles.gameArea, { height: contentHeight }]}>
-        <View style={styles.playerQuestionSection}>
-          <View style={styles.currentPlayerCard}>
-            <Text
-              style={[
-                styles.currentPlayerName,
-                {
-                  color: player.sex === 'male' ? '#007BFF' : '#E0218A',
-                  backgroundColor:
-                    player.sex === 'male' ? 'rgba(0, 123, 255, 0.1)' : 'rgba(224, 33, 138, 0.1)',
-                },
-              ]}
-            >
-              {player.name}
-            </Text>
-          </View>
-          {!item.question ? (
-            <View style={styles.buttonsContainer}>
-              <Pressable style={styles.truthButton} onPress={() => handleChoice('truth', item.id)}>
-                <Text style={styles.buttonText}>Truth</Text>
-              </Pressable>
-              <Text style={[styles.orText, { color: colors.primaryAccent }]}> or </Text>
-              <Pressable style={styles.dareButton} onPress={() => handleChoice('dare', item.id)}>
-                <Text style={styles.buttonText}>Dare</Text>
-              </Pressable>
-            </View>
-          ) : (
-            <View style={styles.typeIndicator}>
-              <View style={styles.questionContainer}>
-                <Text
-                  style={[
-                    styles.questionText,
-                    { color: item.type === 'truth' ? '#007BFF' : '#E0218A' },
-                  ]}
-                >
-                  {item.question.description}
-                </Text>
-              </View>
-              <Text style={[styles.swipeHint, { color: colors.primaryAccent }]}>
-                Swipe for next player
-              </Text>
-            </View>
-          )}
-        </View>
-      </View>
-    );
-  };
+  const textBtn = (label: string, onPress: () => void) => (
+    <Pressable
+      onPress={onPress}
+      hitSlop={8}
+      accessibilityRole="button"
+      style={({ pressed }) => [uiStyles.headerTextBtn, pressed && { backgroundColor: palette.surfaceAlt }]}
+    >
+      <Text style={[uiStyles.headerTextBtnLabel, { color: palette.tabActive }]}>{label}</Text>
+    </Pressable>
+  );
 
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
-      <LinearGradient
-        colors={[colors.gradientAccentStart, colors.gradientEnd]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={styles.gradient}
+    <SafeAreaView edges={['top', 'bottom']} style={[styles.container, { backgroundColor: palette.canvas }]}>
+      <TopBar
+        backLabel="Games"
+        title="Truth or Dare"
+        onBack={() => router.back()}
+        right={settings.trackScores ? textBtn('Scores', () => setScoresOpen(true)) : undefined}
       />
-      <View style={styles.header}>
-        <Pressable style={styles.backButton} onPress={() => router.back()}>
-          <ArrowLeft size={24} color={colors.primaryAccent} />
-        </Pressable>
-        <Text style={[styles.title, { color: colors.primaryAccent }]}>Truth or Dare</Text>
+
+      <View style={styles.page}>
+        {!currentPlayer ? (
+          <View style={[uiStyles.emptyState, styles.mt20, { backgroundColor: palette.surface, borderColor: palette.hairline }]}>
+            <Text style={[uiStyles.emptyText, { color: palette.textMuted }]}>
+              Add at least one player to play Truth or Dare.
+            </Text>
+            <View style={styles.emptyBtnWrap}>
+              <Button label="Add players" onPress={() => router.push('/(tabs)/players')} />
+            </View>
+          </View>
+        ) : (
+          <>
+            <View style={styles.turnBar}>
+              <View style={styles.turnPlayer}>
+                <AvatarDot name={currentPlayer.name} color={currentPlayer.color} />
+                <Text style={[styles.turnName, { color: palette.text }]} numberOfLines={1}>
+                  {currentPlayer.name}&apos;s turn
+                </Text>
+              </View>
+              {people.length > 1 && textBtn('Next player', nextTodPlayer)}
+            </View>
+
+            {todCard ? (
+              <>
+                <View style={[styles.promptCard, { backgroundColor: todMode === 'truth' ? GAME_COLORS.cobalt : GAME_COLORS.coral }]}>
+                  <View style={styles.promptMeta}>
+                    <Text style={styles.promptMetaText}>{todMode === 'truth' ? 'Truth' : 'Dare'}</Text>
+                    {todCard.isSpicy && (
+                      <View style={styles.spicyMeta}>
+                        <FlameFilledIcon size={14} color="#FFFFFF" />
+                        <Text style={styles.promptMetaText}>Spicy</Text>
+                      </View>
+                    )}
+                  </View>
+                  <Text style={styles.promptBody}>{todCard.text}</Text>
+                  <Text style={styles.quietCustomNote}>{todCard.isCustom ? 'Custom' : ' '}</Text>
+                </View>
+
+                <View style={styles.actionRow2}>
+                  <Button variant="secondary" label="Skip" onPress={() => finishTodTurn(false)} style={styles.flex1} />
+                  <Button label="Done" onPress={() => finishTodTurn(true)} style={styles.flex1} />
+                </View>
+              </>
+            ) : (
+              <View style={styles.choiceStack}>
+                <Pressable
+                  onPress={() => chooseTodMode('truth')}
+                  accessibilityRole="button"
+                  style={({ pressed }) => [styles.choiceCard, { backgroundColor: pressed ? GAME_COLORS.cobaltHover : GAME_COLORS.cobalt }]}
+                >
+                  <MarkTruth />
+                  <Text style={styles.choiceTitle}>Truth</Text>
+                </Pressable>
+                <Pressable
+                  onPress={() => chooseTodMode('dare')}
+                  accessibilityRole="button"
+                  style={({ pressed }) => [styles.choiceCard, { backgroundColor: pressed ? GAME_COLORS.coralHover : GAME_COLORS.coral }]}
+                >
+                  <MarkDare />
+                  <Text style={styles.choiceTitle}>Dare</Text>
+                </Pressable>
+              </View>
+            )}
+          </>
+        )}
       </View>
 
-      <View
-        style={styles.content}
-        onLayout={(event) => setContentHeight(event.nativeEvent.layout.height)}
-      >
-        <FlatList
-          data={gameCards}
-          renderItem={renderGameCard}
-          keyExtractor={(item) => item.id.toString()}
-          pagingEnabled={true}
-          showsVerticalScrollIndicator={false}
-          onEndReached={loadMoreCards}
-          onEndReachedThreshold={0.5}
-          getItemLayout={(_, index) => ({
-            length: contentHeight,
-            offset: contentHeight * index,
-            index,
-          })}
-        />
-      </View>
+      <BottomSheet visible={scoresOpen} onClose={() => setScoresOpen(false)}>
+        <View style={styles.sheetHeader}>
+          <Text style={[styles.sheetTitle, { color: palette.text }]}>Scores</Text>
+          {textBtn('Done', () => setScoresOpen(false))}
+        </View>
+        {sortedPlayers.length === 0 ? (
+          <Text style={[uiStyles.emptyText, { color: palette.textMuted, textAlign: 'left' }]}>
+            No players added yet.
+          </Text>
+        ) : (
+          <View style={[uiStyles.groupedSurface, { backgroundColor: palette.surface, borderColor: palette.hairline }]}>
+            {sortedPlayers.map((player, index) => (
+              <View key={player.id} style={[uiStyles.listRow, index > 0 && { borderTopWidth: 1, borderTopColor: palette.hairline }]}>
+                <View style={styles.scoreRowLeft}>
+                  <AvatarDot name={player.name} color={player.color} />
+                  <Text style={[uiStyles.rowTitle, styles.flexShrink, { color: palette.text }]} numberOfLines={1}>
+                    {player.name}
+                  </Text>
+                </View>
+                <Text style={[styles.scoreValue, { color: palette.text }]}>{player.score}</Text>
+              </View>
+            ))}
+          </View>
+        )}
+      </BottomSheet>
     </SafeAreaView>
   );
-};
-
-export default TruthOrDare;
+}
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: 20,
-    paddingTop: 40,
-  },
-  backButton: {
-    marginRight: 15,
-  },
-  title: {
-    fontSize: 24,
-    fontFamily: 'Inter_Bold',
-  },
-  buttonsContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  truthButton: {
-    padding: 10,
-    borderRadius: 10,
-    margin: 20,
-    height: 100,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: '#007BFF',
-    width: '35%',
-  },
-  dareButton: {
-    padding: 10,
-    borderRadius: 10,
-    margin: 20,
-    height: 100,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: '#E0218A',
-    width: '35%',
-  },
-  buttonText: {
-    color: 'white',
-    fontSize: 20,
-    fontFamily: 'Inter_Regular',
-    fontWeight: 'bold',
-  },
-  content: {
-    flex: 1,
-    width: '100%',
-  },
-  gameArea: {
-    justifyContent: 'center',
-    alignItems: 'center',
-    width: '100%',
-  },
-  playerQuestionSection: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    width: '100%',
-  },
-  currentPlayerCard: {
-    padding: 10,
-    borderRadius: 5,
-  },
-  currentPlayerName: {
-    padding: 10,
-    borderRadius: 10,
-    fontSize: 32,
-    fontFamily: 'Inter_Bold',
-  },
-  questionContainer: {
-    padding: 10,
-    borderRadius: 5,
-    width: '80%',
-  },
-  questionText: {
-    fontSize: 20,
-    fontFamily: 'Inter_SemiBold',
-    textAlign: 'center',
-  },
-  orText: {
-    fontSize: 20,
-    fontFamily: 'Inter_Bold',
-  },
-  gradient: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-  },
-  typeIndicator: {
-    margin: 10,
-    alignItems: 'center',
-  },
-  swipeHint: {
-    fontSize: 14,
-    fontFamily: 'Inter_Regular',
-    textAlign: 'center',
-    marginTop: 20,
-    opacity: 0.3,
-  },
+  container: { flex: 1 },
+  flex1: { flex: 1 },
+  flexShrink: { flexShrink: 1 },
+  mt20: { marginTop: 20 },
+  page: { flex: 1, paddingHorizontal: 16, paddingTop: 16, paddingBottom: 24 },
+  emptyBtnWrap: { width: '100%', marginTop: 16 },
+  turnBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 4, marginBottom: 16 },
+  turnPlayer: { flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1, marginRight: 8 },
+  turnName: { fontFamily: 'Inter_SemiBold', fontSize: 16, flexShrink: 1 },
+  choiceStack: { flex: 1, gap: 12 },
+  choiceCard: { flex: 1, minHeight: 180, borderRadius: RADII.card, padding: 24, justifyContent: 'space-between' },
+  choiceTitle: { fontFamily: 'Inter_SemiBold', fontSize: 26, letterSpacing: -0.52, color: '#FFFFFF' },
+  promptCard: { flex: 1, minHeight: 320, borderRadius: RADII.card, padding: 24, justifyContent: 'space-between' },
+  promptMeta: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  spicyMeta: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  promptMetaText: { fontFamily: 'Inter_Medium', fontSize: 14, color: 'rgba(255, 255, 255, 0.88)' },
+  promptBody: { fontFamily: 'Inter_Medium', fontSize: 21, lineHeight: 30, color: '#FFFFFF', textAlign: 'center', paddingVertical: 16, paddingHorizontal: 4 },
+  quietCustomNote: { fontFamily: 'Inter_Medium', fontSize: 13, color: 'rgba(255, 255, 255, 0.78)', textAlign: 'center', minHeight: 18 },
+  actionRow2: { flexDirection: 'row', gap: 12, marginTop: 16 },
+  sheetHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 },
+  sheetTitle: { fontFamily: 'Inter_SemiBold', fontSize: 18 },
+  scoreRowLeft: { flexDirection: 'row', alignItems: 'center', gap: 12, flex: 1 },
+  scoreValue: { fontFamily: 'Inter_Medium', fontSize: 15, fontVariant: ['tabular-nums'] },
 });
