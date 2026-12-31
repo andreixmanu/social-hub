@@ -4,6 +4,13 @@ export type Card = {
   adult: boolean;
 };
 
+export const drawRandomCard = (cards: Card[], excludeId?: number): Card => {
+  const pool = excludeId !== undefined && cards.length > 1
+    ? cards.filter((card) => card.id !== excludeId)
+    : cards;
+  return pool[Math.floor(Math.random() * pool.length)];
+};
+
 export const truthCards: Card[] = [
   {
     id: 1,

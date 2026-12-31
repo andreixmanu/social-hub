@@ -22,10 +22,9 @@ const Layout = () => {
             borderColor: colors.primaryAccent,
             shadowColor: colors.primaryAccent,
             shadowOffset: { width: 0, height: 0 },
-            shadowOpacity: 10,
+            shadowOpacity: 0.25,
             shadowRadius: 2,
             elevation: 20,
-            marginHorizontal: 20,
             height: 60,
             width: "100%",
             alignSelf: "center",
@@ -39,7 +38,7 @@ const Layout = () => {
             title: "Home",
             headerShown: false,
             tabBarIcon: ({ focused }) => (
-                <House
+              <House
                 color={focused ? colors.primaryAccent : colors.tabBarItemUnfocused}
                 strokeWidth={1}
               />
@@ -65,21 +64,6 @@ const Layout = () => {
 };
 
 const styles = StyleSheet.create({
-  header: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    padding: 10,
-  },
-  headerText: {
-    fontSize: 20,
-    fontWeight: "bold",
-  },
-  profilePicture: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-  },
   container: {
     flex: 1,
   },
