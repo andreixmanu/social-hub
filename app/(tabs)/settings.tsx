@@ -135,7 +135,6 @@ const SettingsScreen = () => {
 
 const styles = StyleSheet.create({
   container: {
-    fontFamily: 'Inter_Regular',
     flex: 1,
   },
   gradient: {
@@ -155,7 +154,6 @@ const styles = StyleSheet.create({
     paddingVertical: 20,
   },
   settingsContent: {
-    fontFamily: 'Inter_Regular',
     width: '90%',
     padding: 20,
     borderRadius: 15,

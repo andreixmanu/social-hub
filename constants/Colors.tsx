@@ -157,31 +157,22 @@ export type ThemeVariant = 'light' | 'dark';
 
 // Get colors function
 export const getColors = (themeName: ThemeName, variant?: ThemeVariant, accent?: AccentColorName) => {
-  const theme = THEMES[themeName];
-  
+  const theme = Object.hasOwn(THEMES, themeName) ? THEMES[themeName] : THEMES.classic;
+
   if (!theme.hasVariants) {
-    // Standalone theme - return colors as-is
     return theme.colors;
   }
-  
-  // Theme with variants
-  const variantToUse = variant || 'light';
+
+  const variantToUse: ThemeVariant = variant === 'dark' ? 'dark' : 'light';
   const baseColors = theme.variants[variantToUse];
-  
-  if (accent) {
-    const accentPalette = ACCENT_COLORS[accent];
-    return {
-      ...baseColors,
-      primaryAccent: accentPalette.primary,
-      gradientAccentStart: accentPalette.gradientStart,
-    };
-  }
-  
-  // Default accent for variant themes
+  const accentPalette = accent && Object.hasOwn(ACCENT_COLORS, accent)
+    ? ACCENT_COLORS[accent]
+    : ACCENT_COLORS.blue;
+
   return {
     ...baseColors,
-    primaryAccent: ACCENT_COLORS.blue.primary,
-    gradientAccentStart: ACCENT_COLORS.blue.gradientStart,
+    primaryAccent: accentPalette.primary,
+    gradientAccentStart: accentPalette.gradientStart,
   };
 };
 
@@ -192,15 +183,6 @@ export const themeHasVariants = (themeName: ThemeName): boolean => {
     throw new Error(`Theme '${themeName}' not found`);
   }
   return theme.hasVariants;
-};
-
-// Get theme display name
-export const getThemeDisplayName = (themeName: ThemeName, variant?: ThemeVariant): string => {
-  const theme = THEMES[themeName];
-  if (!theme.hasVariants) {
-    return theme.name;
-  }
-  return `${theme.name} ${variant === 'dark' ? 'Dark' : 'Light'}`;
 };
 
 // Type for the colors returned by getColors
